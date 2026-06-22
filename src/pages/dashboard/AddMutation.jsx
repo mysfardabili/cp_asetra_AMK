@@ -3,26 +3,44 @@ import { Link, useNavigate } from 'react-router-dom';
 import { RefreshCw, ArrowLeft, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
 import Toast from '../../components/Toast';
+import AssetAutocomplete from '../../components/AssetAutocomplete';
 
 const AddMutation = () => {
   const navigate = useNavigate();
   const [assetId, setAssetId] = useState('');
+  const [assetName, setAssetName] = useState('');
   const [sourceLocation, setSourceLocation] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [rooms, setRooms] = useState([]);
+
+  useEffect(() => {
+    const fetchRooms = async () => {
+      try {
+        const data = await api.get('/rooms');
+        setRooms(data.filter(r => r.status === 'Aktif'));
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchRooms();
+  }, []);
 
   useEffect(() => {
     const fetchAssetLocation = async () => {
       if (!assetId.trim()) {
         setSourceLocation('');
+        setAssetName('');
         return;
       }
       try {
         const data = await api.get(`/assets/${assetId.trim()}`);
         setSourceLocation(data.room || 'Gudang Alat');
+        setAssetName(data.name || 'Tidak diketahui');
       } catch (err) {
         setSourceLocation('Aset tidak ditemukan');
+        setAssetName('');
       }
     };
 
@@ -86,11 +104,9 @@ const AddMutation = () => {
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">ID Aset / Scan QR</label>
-              <input 
-                type="text" 
+              <AssetAutocomplete 
                 value={assetId}
-                onChange={(e) => setAssetId(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" 
+                onChange={setAssetId}
                 placeholder="Contoh: AST-001" 
                 required 
               />
@@ -103,6 +119,17 @@ const AddMutation = () => {
 
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
+              <label className="text-sm font-semibold text-text-main">Nama Aset (Otomatis)</label>
+              <input 
+                type="text" 
+                className={`w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)] ${
+                  !assetName && sourceLocation === 'Aset tidak ditemukan' ? 'text-red-500 font-bold' : 'text-text-main'
+                }`} 
+                value={assetName || (sourceLocation === 'Aset tidak ditemukan' ? 'Aset tidak ditemukan' : '')} 
+                disabled 
+              />
+            </div>
+            <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Lokasi Asal (Otomatis)</label>
               <input 
                 type="text" 
@@ -113,17 +140,15 @@ const AddMutation = () => {
                 disabled 
               />
             </div>
-            <div className="flex flex-col gap-2 flex-1">
+          </div>
+
+          <div className="flex flex-col md:flex-row gap-6 mb-6">
+            <div className="flex flex-col gap-2 flex-1 w-full md:w-1/2">
+              {/* Spacer so it aligns with standard layout if needed, or just let target take half */}
               <label className="text-sm font-semibold text-text-main">Lokasi Tujuan</label>
               <select name="targetLocation" className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" required defaultValue="">
                 <option value="" disabled>Pilih Ruangan Tujuan</option>
-                <option value="IGD">IGD</option>
-                <option value="Ruang Radiologi 1">Radiologi 1</option>
-                <option value="Ruang Radiologi 2">Radiologi 2</option>
-                <option value="Ruang Operasi 1">Ruang Operasi</option>
-                <option value="Kamar Mawar 101">Kamar Rawat Inap (Mawar)</option>
-                <option value="Kamar Melati 202">Kamar Rawat Inap (Melati)</option>
-                <option value="RSUD Kota Seberang">RSUD Kota Seberang (Pinjam)</option>
+                {rooms.map(r => <option key={r.id} value={r.name}>{r.name}</option>)}
               </select>
             </div>
           </div>

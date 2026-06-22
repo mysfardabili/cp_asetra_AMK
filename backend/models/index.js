@@ -7,6 +7,7 @@ import Calibration from './Calibration.js';
 import Mutation from './Mutation.js';
 import Notification from './Notification.js';
 import AuditLog from './AuditLog.js';
+import Room from './Room.js';
 
 // Define associations
 Asset.hasMany(Repair, { foreignKey: 'assetId', as: 'repairs', onDelete: 'CASCADE' });
@@ -50,6 +51,23 @@ const seedDatabase = async () => {
       password: 'nurse123',
       role: 'nurse',
     });
+
+    // Seed Rooms
+    await Room.bulkCreate([
+      { id: 'RM-001', name: 'IGD Bed 3', department: 'IGD', building: 'Gedung Utama', status: 'Aktif' },
+      { id: 'RM-002', name: 'Ruang Radiologi 1', department: 'Radiologi', building: 'Gedung Penunjang', status: 'Aktif' },
+      { id: 'RM-003', name: 'Ruang Operasi 1', department: 'Bedah Sentral', building: 'Gedung Utama', status: 'Aktif' },
+      { id: 'RM-004', name: 'Kamar Mawar 101', department: 'Rawat Inap', building: 'Gedung Rawat Inap', status: 'Aktif' },
+      { id: 'RM-005', name: 'RSUD Kota Seberang', department: 'Eksternal', building: 'Luar RS', status: 'Aktif' },
+      { id: 'RM-006', name: 'Lobi Utama', department: 'Umum', building: 'Gedung Utama', status: 'Aktif' },
+      { id: 'RM-007', name: 'Ruang Radiologi 2', department: 'Radiologi', building: 'Gedung Penunjang', status: 'Aktif' },
+      { id: 'RM-008', name: 'Kamar Melati 202', department: 'Rawat Inap', building: 'Gedung Rawat Inap', status: 'Aktif' },
+      { id: 'RM-009', name: 'Gudang Alat', department: 'Logistik', building: 'Gedung Penunjang', status: 'Aktif' },
+      { id: 'RM-010', name: 'Lab Sementara', department: 'Laboratorium', building: 'Gedung Utama', status: 'Aktif' },
+      { id: 'RM-011', name: 'Gudang Pusat', department: 'Logistik', building: 'Gedung Penunjang', status: 'Aktif' },
+      { id: 'RM-012', name: 'ICU', department: 'Intensive Care', building: 'Gedung Utama', status: 'Aktif' },
+      { id: 'RM-013', name: 'IGD', department: 'IGD', building: 'Gedung Utama', status: 'Aktif' },
+    ]);
 
     // Seed Assets
     const assets = await Asset.bulkCreate([
@@ -186,5 +204,6 @@ export {
   Mutation,
   Notification,
   AuditLog,
+  Room,
   seedDatabase,
 };

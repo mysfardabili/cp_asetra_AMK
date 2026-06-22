@@ -52,14 +52,18 @@ const TechnicianHistory = () => {
 
   const getGroup = (dateStr) => {
     if (!dateStr) return 'SEBELUMNYA';
-    const today = new Date().toISOString().split('T')[0];
     
-    const yesterdayDate = new Date();
-    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-    const yesterday = yesterdayDate.toISOString().split('T')[0];
+    const itemDate = new Date(dateStr);
+    itemDate.setHours(0,0,0,0);
+    const now = new Date();
+    now.setHours(0,0,0,0);
 
-    if (dateStr === today) return 'HARI INI';
-    if (dateStr === yesterday) return 'KEMARIN';
+    const diffTime = now.getTime() - itemDate.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays <= 7) return 'MINGGU INI';
+    if (diffDays <= 14) return 'MINGGU LALU';
+    if (diffDays <= 30) return 'BULAN INI';
     return 'SEBELUMNYA';
   };
 
@@ -68,7 +72,7 @@ const TechnicianHistory = () => {
     if (!acc[groupKey]) acc[groupKey] = [];
     acc[groupKey].push(item);
     return acc;
-  }, { 'HARI INI': [], 'KEMARIN': [], 'SEBELUMNYA': [] });
+  }, { 'MINGGU INI': [], 'MINGGU LALU': [], 'BULAN INI': [], 'SEBELUMNYA': [] });
 
   return (
     <div style={{ animation: 'fadeIn 0.3s ease-in-out' }}>
@@ -111,7 +115,7 @@ const TechnicianHistory = () => {
         </div>
       ) : (
         <div className="mt-8">
-          {['HARI INI', 'KEMARIN', 'SEBELUMNYA'].map(groupName => {
+          {['MINGGU INI', 'MINGGU LALU', 'BULAN INI', 'SEBELUMNYA'].map(groupName => {
             const tasks = groupedTasks[groupName] || [];
             if (tasks.length === 0) return null;
 

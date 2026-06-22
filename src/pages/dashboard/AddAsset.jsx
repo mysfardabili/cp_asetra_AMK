@@ -13,6 +13,19 @@ const AddAsset = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [rooms, setRooms] = useState([]);
+
+  React.useEffect(() => {
+    const fetchRooms = async () => {
+      try {
+        const data = await api.get('/rooms');
+        setRooms(data.filter(r => r.status === 'Aktif'));
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchRooms();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -92,10 +105,7 @@ const AddAsset = () => {
               <label className="text-sm font-semibold text-text-main">Ruangan / Lokasi Awal</label>
               <select name="room" className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" required defaultValue="">
                 <option value="" disabled>Pilih Ruangan</option>
-                <option value="igd">IGD</option>
-                <option value="radiologi">Ruang Radiologi</option>
-                <option value="operasi">Ruang Operasi</option>
-                <option value="rawat-inap">Kamar Rawat Inap</option>
+                {rooms.map(r => <option key={r.id} value={r.name}>{r.name}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-2 flex-1">

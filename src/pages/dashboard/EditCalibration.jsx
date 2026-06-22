@@ -3,12 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Save, UploadCloud, ArrowLeft, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
 import Toast from '../../components/Toast';
+import AssetAutocomplete from '../../components/AssetAutocomplete';
 
 const EditCalibration = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const [fileName, setFileName] = useState('');
-  const [assets, setAssets] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingFetch, setIsLoadingFetch] = useState(true);
   const [showToast, setShowToast] = useState(false);
@@ -17,7 +17,8 @@ const EditCalibration = () => {
     assetId: '',
     calibrationDate: '',
     nextCalibrationDate: '',
-    vendor: '',
+    vendorSelect: '',
+    vendorManual: '',
     status: 'Menunggu',
     certificateNumber: '',
     notes: '',
@@ -26,15 +27,17 @@ const EditCalibration = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [cal, assetsData] = await Promise.all([
-          api.get(`/calibrations/${id}`),
-          api.get('/assets'),
-        ]);
+        const cal = await api.get(`/calibrations/${id}`);
+        const predefinedVendors = ['BPFK (Balai Pengamanan Fasilitas Kesehatan)', 'PT Indofarma Global Medika', 'PT Global Nuansa Nusantara', 'Teknisi Internal RS'];
+        let vendorVal = cal.vendor || '';
+        let isPredefined = predefinedVendors.includes(vendorVal) || vendorVal === '';
+
         setCalData({
           assetId: cal.assetId || '',
           calibrationDate: cal.calibrationDate || '',
           nextCalibrationDate: cal.nextCalibrationDate || '',
-          vendor: cal.vendor || '',
+          vendorSelect: isPredefined ? vendorVal : 'Lainnya',
+          vendorManual: isPredefined ? '' : vendorVal,
           status: cal.status || 'Menunggu',
           certificateNumber: cal.certificateNumber || '',
           notes: cal.notes || '',
@@ -63,6 +66,12 @@ const EditCalibration = () => {
     try {
       const form = e.currentTarget;
       const formData = new FormData(form);
+
+      let finalVendor = calData.vendorSelect;
+      if (finalVendor === 'Lainnya') {
+        finalVendor = calData.vendorManual;
+      }
+      formData.set('vendor', finalVendor);
 
       await api.put(`/calibrations/${id}`, formData, true);
 
@@ -113,14 +122,13 @@ const EditCalibration = () => {
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Pilih Aset</label>
-              <select name="assetId" value={calData.assetId} onChange={handleChange} className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" required>
-                <option value="" disabled>-- Pilih Aset --</option>
-                {assets.map(asset => (
-                  <option key={asset.id} value={asset.id}>
-                    {asset.id} - {asset.name}
-                  </option>
-                ))}
-              </select>
+              <AssetAutocomplete 
+                name="assetId"
+                value={calData.assetId}
+                onChange={(val) => setCalData({...calData, assetId: val})}
+                placeholder="Cari ID atau Nama Aset" 
+                required 
+              />
             </div>
           </div>
 
@@ -135,7 +143,17 @@ const EditCalibration = () => {
             </div>
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Teknisi / Lembaga Pelaksana</label>
-              <input type="text" name="vendor" value={calData.vendor} onChange={handleChange} className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" placeholder="Nama instansi kalibrasi" required />
+              <select name="vendorSelect" value={calData.vendorSelect} onChange={handleChange} className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" required>
+                <option value="" disabled>-- Pilih Lembaga/Vendor --</option>
+                <option value="BPFK (Balai Pengamanan Fasilitas Kesehatan)">BPFK</option>
+                <option value="PT Indofarma Global Medika">PT Indofarma</option>
+                <option value="PT Global Nuansa Nusantara">PT Global Nuansa Nusantara</option>
+                <option value="Teknisi Internal RS">Teknisi Internal RS</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+              {calData.vendorSelect === 'Lainnya' && (
+                <input type="text" name="vendorManual" value={calData.vendorManual} onChange={handleChange} className="w-full px-4 py-3 mt-2 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" placeholder="Ketik nama vendor manual..." required />
+              )}
             </div>
           </div>
 

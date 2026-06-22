@@ -12,6 +12,7 @@ const EditAsset = () => {
   const [errorFetch, setErrorFetch] = useState(null);
   const [showToast, setShowToast] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [rooms, setRooms] = useState([]);
 
   const [assetData, setAssetData] = useState({
     name: '',
@@ -31,6 +32,8 @@ const EditAsset = () => {
     const fetchAsset = async () => {
       try {
         const data = await api.get(`/assets/${id}`);
+        const roomData = await api.get('/rooms');
+        setRooms(roomData.filter(r => r.status === 'Aktif'));
 
         const catMap = {
           'Alat Medis': 'medis',
@@ -38,21 +41,13 @@ const EditAsset = () => {
           'Fasilitas': 'fasilitas',
           'Perangkat IT': 'it'
         };
-        const roomMap = {
-          'Ruang Radiologi 1': 'radiologi',
-          'Ruang Radiologi 2': 'radiologi',
-          'IGD Bed 3': 'igd',
-          'Ruang Operasi 1': 'operasi',
-          'Kamar Mawar 101': 'rawat-inap',
-          'Kamar Melati 202': 'rawat-inap'
-        };
 
         setAssetData({
           name: data.name || '',
           serialNumber: data.serialNumber || '',
           condition: data.condition || 'Baik',
           category: catMap[data.category] || 'medis',
-          room: roomMap[data.room] || 'radiologi',
+          room: data.room || '',
           price: data.price || 0,
           status: data.status || 'Tersedia',
           vendor: data.vendor || '',
@@ -175,10 +170,7 @@ const EditAsset = () => {
               <label className="text-sm font-semibold text-text-main">Ruangan / Lokasi Awal</label>
               <select name="room" value={assetData.room} onChange={handleChange} className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" required>
                 <option value="">Pilih Ruangan</option>
-                <option value="igd">IGD</option>
-                <option value="radiologi">Ruang Radiologi</option>
-                <option value="operasi">Ruang Operasi</option>
-                <option value="rawat-inap">Kamar Rawat Inap</option>
+                {rooms.map(r => <option key={r.id} value={r.name}>{r.name}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-2 flex-1">

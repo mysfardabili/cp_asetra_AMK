@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { LayoutDashboard, Package, ClipboardList, PenTool, RefreshCw, LogOut, Search, Bell, Settings, Menu, Moon, Sun } from 'lucide-react';
+import { LayoutDashboard, Package, ClipboardList, PenTool, RefreshCw, LogOut, Search, Bell, Settings, Menu, Moon, Sun, DoorOpen, Inbox, Wrench, Activity, ArrowRightLeft } from 'lucide-react';
 import { api } from '../services/api';
 
 const DashboardLayout = () => {
@@ -94,10 +94,11 @@ const DashboardLayout = () => {
   const navItems = [
     { path: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
     { path: '/dashboard/assets', label: 'Assets', icon: <Package size={20} /> },
-    { path: '/dashboard/requests', label: 'Requests', icon: <ClipboardList size={20} /> },
-    { path: '/dashboard/repairs', label: 'Repairs', icon: <PenTool size={20} /> },
-    { path: '/dashboard/calibration', label: 'Kalibrasi', icon: <ClipboardList size={20} /> },
-    { path: '/dashboard/mutation', label: 'Mutation', icon: <RefreshCw size={20} /> },
+    { path: '/dashboard/rooms', label: 'Ruangan', icon: <DoorOpen size={20} /> },
+    { path: '/dashboard/requests', label: 'Requests', icon: <Inbox size={20} /> },
+    { path: '/dashboard/repairs', label: 'Repairs', icon: <Wrench size={20} /> },
+    { path: '/dashboard/calibration', label: 'Kalibrasi', icon: <Activity size={20} /> },
+    { path: '/dashboard/mutation', label: 'Mutation', icon: <ArrowRightLeft size={20} /> },
   ];
 
   return (
@@ -129,11 +130,9 @@ const DashboardLayout = () => {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`relative flex items-center gap-4 px-4 py-3 font-semibold rounded-l-[2rem] transition-all duration-200 ${isActive
-                  ? "bg-background text-orange-500 dark:text-orange-400 " +
-                  "before:content-[''] before:absolute before:right-0 before:-top-5 before:w-5 before:h-5 before:bg-transparent before:rounded-br-[20px] before:shadow-[0_10px_0_0_var(--bg-color)] " +
-                  "after:content-[''] after:absolute after:right-0 after:-bottom-5 after:w-5 after:h-5 after:bg-transparent after:rounded-tr-[20px] after:shadow-[0_-10px_0_0_var(--bg-color)]"
-                  : "text-white hover:bg-white/10 dark:hover:bg-white/5"
+                className={`relative flex items-center gap-4 px-4 py-3 my-0.5 font-semibold transition-all duration-200 ${isActive
+                  ? "bg-background text-orange-500 dark:text-blue-400 rounded-l-full shadow-sm"
+                  : "text-white hover:bg-white/10 dark:hover:bg-white/5 rounded-l-full"
                   }`}
               >
                 {item.icon}

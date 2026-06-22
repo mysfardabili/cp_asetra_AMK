@@ -151,7 +151,7 @@ const AssetDetail = () => {
           <h1 className="text-2xl font-bold text-text-main" style={{ margin: 0 }}>Detail Aset</h1>
         </div>
         <div className="btn-action-group">
-          <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all" onClick={() => setShowQrModal(true)}><QrCode size={18} /> Cetak QR</button>
+          <button className="bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400 border border-orange-200 dark:border-orange-800 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 hover:bg-orange-200 dark:hover:bg-orange-800/50 transition-all" onClick={() => setShowQrModal(true)}><QrCode size={18} /> Cetak Label QR</button>
           <button className="bg-orange-500 text-white px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-orange-600 transition-colors disabled:opacity-70" onClick={() => navigate(`/dashboard/repairs/add?assetId=${asset.id}`)}><Wrench size={18} /> Lapor Kerusakan</button>
         </div>
       </div>

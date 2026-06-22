@@ -1,296 +1,212 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Scan, Search, MapPin, CalendarCheck, CheckCircle2, RotateCcw, Loader2, QrCode, Camera, CameraOff, X } from 'lucide-react';
+import { AlertTriangle, Search, MapPin, CheckCircle2, RotateCcw, Loader2, QrCode, X, Wrench, Image as ImageIcon, Zap, ZapOff, BookOpen, ExternalLink } from 'lucide-react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { api } from '../../services/api';
 
-// Utilitas untuk mengekstrak Asset ID dari teks QR Code (bisa berupa teks biasa atau URL)
 const extractAssetId = (text) => {
   const trimmed = text.trim();
   try {
     const url = new URL(trimmed);
     const id = url.searchParams.get('assetId') || url.searchParams.get('id');
     if (id) return id.toUpperCase();
-
     const paths = url.pathname.split('/');
     const last = paths[paths.length - 1];
-    if (last && last.toUpperCase().startsWith('AST-')) {
-      return last.toUpperCase();
-    }
-  } catch (e) {
-    // Bukan URL, gunakan teks mentah
-  }
+    if (last && last.toUpperCase().startsWith('AST-')) return last.toUpperCase();
+  } catch (e) {}
   return trimmed.toUpperCase();
 };
-
 
 const TechnicianScan = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [scanState, setScanState] = useState('idle'); // 'idle', 'camera', 'loading', 'result', 'error'
+  const [scanState, setScanState] = useState('camera'); // Start langsung di mode kamera
   const [scannedAsset, setScannedAsset] = useState(null);
   const [assetIdInput, setAssetIdInput] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [cameraError, setCameraError] = useState('');
+  const [isFlashOn, setIsFlashOn] = useState(false);
+  const [showRepairModal, setShowRepairModal] = useState(false);
+  const [repairDescription, setRepairDescription] = useState('');
+  const [repairPriority, setRepairPriority] = useState('sedang');
+  const [isSubmittingRepair, setIsSubmittingRepair] = useState(false);
+  const [repairSuccess, setRepairSuccess] = useState(false);
+
   const html5QrcodeRef = useRef(null);
+  const isMounted = useRef(true);
   const scannerDivId = 'qr-reader';
 
-  // Cleanup kamera saat unmount
+  // ── Cleanup on unmount ──
   useEffect(() => {
+    isMounted.current = true;
     return () => {
-      stopCamera();
+      isMounted.current = false;
+      if (html5QrcodeRef.current) {
+        try {
+          if (html5QrcodeRef.current.getState() === 2) {
+            html5QrcodeRef.current.stop().catch(() => {});
+          }
+          html5QrcodeRef.current.clear();
+        } catch (e) {}
+        html5QrcodeRef.current = null;
+      }
     };
   }, []);
 
-  const stopCamera = async () => {
+  // ── Check URL params ──
+  useEffect(() => {
+    const assetId = searchParams.get('assetId') || searchParams.get('id');
+    if (assetId) {
+      setScanState('loading');
+      fetchAsset(assetId.trim().toUpperCase());
+    }
+  }, [searchParams]);
+
+  // ── Start camera when scanState becomes 'camera' and div is ready ──
+  useEffect(() => {
+    if (scanState !== 'camera') return;
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      if (cancelled || !isMounted.current) return;
+
+      const el = document.getElementById(scannerDivId);
+      if (!el) return;
+
+      // Cleanup previous instance
+      if (html5QrcodeRef.current) {
+        try {
+          if (html5QrcodeRef.current.getState() === 2) {
+            await html5QrcodeRef.current.stop();
+          }
+          html5QrcodeRef.current.clear();
+        } catch (e) {}
+        html5QrcodeRef.current = null;
+      }
+
+      try {
+        const scanner = new Html5Qrcode(scannerDivId);
+        html5QrcodeRef.current = scanner;
+
+        await scanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
+          async (decodedText) => {
+            try { scanner.pause(true); } catch (e) {}
+            try {
+              if (scanner.getState() === 2) await scanner.stop();
+              scanner.clear();
+            } catch (e) {}
+            html5QrcodeRef.current = null;
+            if (isMounted.current) {
+              fetchAsset(extractAssetId(decodedText));
+            }
+          },
+          () => {} // ignore scan errors
+        );
+      } catch (err) {
+        console.error('Camera start failed:', err);
+        if (isMounted.current) {
+          setScanState('idle');
+        }
+      }
+    }, 500); // Tunggu 500ms agar DOM sudah pasti ter-render
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [scanState]);
+
+  const stopScanner = useCallback(async () => {
     if (html5QrcodeRef.current) {
       try {
-        const state = html5QrcodeRef.current.getState();
-        // State 2 = SCANNING
-        if (state === 2) {
+        if (html5QrcodeRef.current.getState() === 2) {
           await html5QrcodeRef.current.stop();
         }
         html5QrcodeRef.current.clear();
-      } catch (err) {
-        // ignore
-      }
+      } catch (e) {}
       html5QrcodeRef.current = null;
     }
-  };
-
-  const startCamera = async () => {
-    setCameraError('');
-    setScanState('camera');
-
-    // Tunggu DOM render dulu
-    await new Promise(resolve => setTimeout(resolve, 200));
-
-    try {
-      const html5Qrcode = new Html5Qrcode(scannerDivId);
-      html5QrcodeRef.current = html5Qrcode;
-
-      await html5Qrcode.start(
-        { facingMode: 'environment' }, // Kamera belakang (HP)
-        {
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
-          aspectRatio: 1.0,
-        },
-        async (decodedText) => {
-          // QR berhasil terbaca
-          await stopCamera();
-          const assetId = extractAssetId(decodedText);
-          fetchAsset(assetId);
-        },
-        (errorMessage) => {
-          // Ignore scan errors (terjadi terus saat tidak ada QR)
-        }
-      );
-    } catch (err) {
-      console.error('Camera error:', err);
-      setCameraError('Gagal mengakses kamera. Pastikan izin kamera diaktifkan di browser.');
-      setScanState('idle');
-    }
-  };
+    setIsFlashOn(false);
+  }, []);
 
   const fetchAsset = async (assetId) => {
     setIsLoading(true);
     setScanState('loading');
     setErrorMsg('');
-
     try {
       const fullDetail = await api.get(`/assets/${assetId}`);
+      if (!isMounted.current) return;
       setScannedAsset(fullDetail);
       setScanState('result');
+      const isBroken = fullDetail.condition === 'Rusak';
+      const hasActiveRepair = (fullDetail.repairs || []).some(r =>
+        ['Pending', 'Menunggu', 'Proses', 'In Progress'].includes(r.status)
+      );
+      if (isBroken && !hasActiveRepair) setShowRepairModal(true);
     } catch (err) {
-      setErrorMsg(`Aset dengan ID "${assetId}" tidak ditemukan di sistem.`);
+      if (!isMounted.current) return;
+      setErrorMsg(`Aset dengan ID "${assetId}" tidak ditemukan.`);
       setScanState('error');
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Auto-fetch jika assetId dilewatkan via URL query parameter (misal: scan kamera HP bawaan)
-  useEffect(() => {
-    const assetId = searchParams.get('assetId') || searchParams.get('id');
-    if (assetId) {
-      fetchAsset(assetId.trim().toUpperCase());
-    }
-  }, [searchParams]);
-
   const handleManualSearch = async (e) => {
     e.preventDefault();
     const query = assetIdInput.trim().toUpperCase();
     if (!query) return;
-    await stopCamera();
+    await stopScanner();
     fetchAsset(query);
   };
 
+  const handleClose = async () => {
+    await stopScanner();
+    navigate('/technician');
+  };
+
   const handleReset = async () => {
-    await stopCamera();
-    setScanState('idle');
+    await stopScanner();
     setScannedAsset(null);
     setAssetIdInput('');
     setErrorMsg('');
-    setCameraError('');
+    setScanState('camera'); // Trigger useEffect to restart camera
   };
 
-  // ─── Render: Idle / Camera / Loading ────────────────────────────────────────
-  const renderScanView = () => (
-    <div style={{
-      position: 'relative',
-      minHeight: 'calc(100vh - 120px)',
-      margin: '-1.5rem',
-      backgroundColor: '#000',
-      display: 'flex',
-      flexDirection: 'column',
-      overflowY: 'auto',
-    }}>
-      {/* Background blur (hanya saat idle, bukan saat kamera aktif) */}
-      {scanState !== 'camera' && (
-        <>
-          <div style={{
-            position: 'absolute', inset: 0,
-            backgroundImage: 'url("https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=800")',
-            backgroundSize: 'cover', backgroundPosition: 'center',
-          }} />
-          <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(3px)' }} />
-        </>
-      )}
+  const toggleFlash = async () => {
+    if (!html5QrcodeRef.current) return;
+    try {
+      const newState = !isFlashOn;
+      await html5QrcodeRef.current.applyVideoConstraints({ advanced: [{ torch: newState }] });
+      setIsFlashOn(newState);
+    } catch (err) {
+      console.log('Flash not supported');
+    }
+  };
 
-      {/* Header */}
-      <div style={{ position: 'relative', zIndex: 20, padding: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'white' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.1rem', fontWeight: '700' }}>
-          <Scan size={24} color="#f97316" /> SCAN ASET
-        </div>
-        {scanState === 'camera' && (
-          <button
-            onClick={handleReset}
-            style={{ background: 'rgba(255,255,255,0.15)', border: 'none', borderRadius: '50%', padding: '8px', cursor: 'pointer', color: 'white', display: 'flex' }}
-          >
-            <X size={20} />
-          </button>
-        )}
-      </div>
-
-      {/* Konten Utama */}
-        <div style={{ position: 'relative', zIndex: 10, flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 1rem md:px-6', gap: '1.5rem', maxWidth: '600px', margin: '0 auto', width: '100%' }}>
-
-        {/* Loading overlay */}
-        {scanState === 'loading' && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', color: 'white' }}>
-            <Loader2 size={48} color="#f97316" style={{ animation: 'spin 1s linear infinite' }} />
-            <p style={{ fontWeight: '700', fontSize: '1rem', letterSpacing: '1px' }}>MEMBACA DATA ASET...</p>
-          </div>
-        )}
-
-        {/* Camera view */}
-        {scanState === 'camera' && (
-          <div style={{ width: '100%', maxWidth: '380px' }}>
-            <div id={scannerDivId} style={{ width: '100%', borderRadius: '20px', overflow: 'hidden' }} />
-            <p style={{ color: 'rgba(255,255,255,0.7)', textAlign: 'center', fontSize: '0.85rem', fontWeight: '600', marginTop: '1rem' }}>
-              Arahkan kamera ke QR Code aset
-            </p>
-          </div>
-        )}
-
-        {/* Idle view */}
-        {(scanState === 'idle' || scanState === 'error') && (
-          <>
-            {/* Scanner frame dekoratif */}
-            <div className="scanner-frame">
-              <div className="scanner-corner top-left"></div>
-              <div className="scanner-corner top-right"></div>
-              <div className="scanner-corner bottom-left"></div>
-              <div className="scanner-corner bottom-right"></div>
-              <div className="smooth-scan-line"></div>
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '8px' }}>
-                <QrCode size={60} color="rgba(249,115,22,0.5)" />
-                <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem', fontWeight: '600', letterSpacing: '1px' }}>ARAHKAN KE QR CODE</span>
-              </div>
-            </div>
-
-            {/* Tombol Buka Kamera */}
-            <button
-              onClick={startCamera}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px',
-                background: '#f97316', color: 'white',
-                border: 'none', borderRadius: '16px',
-                padding: '0.9rem 2rem', fontSize: '1rem',
-                fontWeight: '800', cursor: 'pointer',
-                boxShadow: '0 8px 25px rgba(249,115,22,0.4)',
-                letterSpacing: '0.5px',
-              }}
-            >
-              <Camera size={22} /> BUKA KAMERA
-            </button>
-
-            {cameraError && (
-              <div style={{ background: 'rgba(239,68,68,0.2)', border: '1px solid rgba(239,68,68,0.5)', borderRadius: '12px', padding: '0.75rem 1.25rem', color: '#fca5a5', fontSize: '0.85rem', fontWeight: '600', textAlign: 'center', maxWidth: '340px' }}>
-                ⚠️ {cameraError}
-              </div>
-            )}
-
-            {/* Pembatas */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%', maxWidth: '340px' }}>
-              <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.2)' }} />
-              <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem', fontWeight: '700' }}>ATAU</span>
-              <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.2)' }} />
-            </div>
-
-            {/* Input manual */}
-            <div style={{ width: '100%', maxWidth: '340px', background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', borderRadius: '20px', padding: '1.25rem', border: '1px solid rgba(255,255,255,0.2)' }}>
-              <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.8rem', fontWeight: '700', textAlign: 'center', marginBottom: '0.75rem', letterSpacing: '0.5px' }}>
-                INPUT ID ASET MANUAL
-              </p>
-              <form onSubmit={handleManualSearch} style={{ display: 'flex', gap: '8px' }}>
-                <input
-                  type="text"
-                  value={assetIdInput}
-                  onChange={(e) => setAssetIdInput(e.target.value)}
-                  placeholder="Contoh: AST-001"
-                  style={{
-                    flex: 1, padding: '0.75rem 1rem', borderRadius: '12px',
-                    border: '2px solid rgba(249,115,22,0.5)',
-                    background: 'rgba(255,255,255,0.15)', color: 'white',
-                    fontSize: '0.95rem', fontWeight: '700', outline: 'none',
-                  }}
-                  autoComplete="off"
-                />
-                <button
-                  type="submit"
-                  disabled={!assetIdInput.trim()}
-                  style={{
-                    padding: '0.75rem 1rem', borderRadius: '12px',
-                    background: '#f97316', border: 'none', cursor: 'pointer',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    opacity: !assetIdInput.trim() ? 0.5 : 1,
-                  }}
-                >
-                  <Search size={20} color="white" />
-                </button>
-              </form>
-
-              {scanState === 'error' && (
-                <div style={{ marginTop: '0.75rem', padding: '0.65rem', background: 'rgba(239,68,68,0.2)', border: '1px solid rgba(239,68,68,0.5)', borderRadius: '12px', color: '#fca5a5', fontSize: '0.8rem', fontWeight: '600', textAlign: 'center' }}>
-                  ❌ {errorMsg}
-                </div>
-              )}
-            </div>
-          </>
-        )}
-      </div>
-    </div>
-  );
-
-  // ─── State for creating repair from scan ────────────────────────────────────
-  const [showRepairModal, setShowRepairModal] = useState(false);
-  const [repairDescription, setRepairDescription] = useState('');
-  const [repairPriority, setRepairPriority] = useState('sedang');
-  const [isSubmittingRepair, setIsSubmittingRepair] = useState(false);
-  const [repairSuccess, setRepairSuccess] = useState(false);
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    await stopScanner();
+    setScanState('loading');
+    try {
+      const fileEl = document.getElementById('hidden-file-reader');
+      if (!fileEl) {
+        const div = document.createElement('div');
+        div.id = 'hidden-file-reader';
+        div.style.display = 'none';
+        document.body.appendChild(div);
+      }
+      const scanner = new Html5Qrcode('hidden-file-reader');
+      const decodedText = await scanner.scanFile(file, true);
+      fetchAsset(extractAssetId(decodedText));
+    } catch (err) {
+      setErrorMsg('Tidak dapat membaca QR code dari gambar tersebut.');
+      setScanState('error');
+    }
+  };
 
   const handleCreateRepairFromScan = async () => {
     if (!scannedAsset || !repairDescription.trim()) return;
@@ -302,255 +218,333 @@ const TechnicianScan = () => {
       formData.append('description', repairDescription.trim());
       formData.append('priority', repairPriority);
       formData.append('reporterName', currentUser.name || 'Teknisi');
-
       await api.post('/repairs', formData, true);
       setRepairSuccess(true);
       setRepairDescription('');
-      setTimeout(() => {
-        setShowRepairModal(false);
-        setRepairSuccess(false);
-      }, 2000);
+      setTimeout(() => { setShowRepairModal(false); setRepairSuccess(false); }, 2000);
     } catch (err) {
-      alert(`Gagal membuat laporan perbaikan: ${err.message}`);
+      alert(`Gagal: ${err.message}`);
     } finally {
       setIsSubmittingRepair(false);
     }
   };
 
-  // ─── Render: Result ──────────────────────────────────────────────────────────
-  const renderResult = () => {
-    if (!scannedAsset) return null;
-
-    const recentRepairs = scannedAsset.repairs || [];
-    const recentMutations = scannedAsset.mutations || [];
-    const activities = [
-      ...recentRepairs.map(r => ({
-        title: `Perbaikan: ${r.description}`,
-        notes: r.notes || 'Perbaikan selesai dilakukan.',
-        time: new Date(r.date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
-        pic: r.technicianName || 'Teknisi',
-      })),
-      ...recentMutations.map(m => ({
-        title: `Mutasi Ruangan`,
-        notes: `Dipindahkan dari ${m.sourceLocation} ke ${m.targetLocation}.`,
-        time: new Date(m.date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
-        pic: m.requesterName,
-      })),
-    ].sort((a, b) => new Date(b.time) - new Date(a.time));
-
+  // ═══════════════════════════════════════════════
+  // RENDER: CAMERA MODE (fullscreen)
+  // ═══════════════════════════════════════════════
+  if (scanState === 'camera') {
     return (
-      <div style={{ animation: 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)' }}>
-        {/* Success Banner */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '16px', padding: '1rem', marginBottom: '1.5rem' }}>
-          <CheckCircle2 size={28} color="#10b981" />
-          <div>
-            <p style={{ margin: 0, fontWeight: '800', color: '#065f46', fontSize: '0.9rem' }}>ASET DITEMUKAN</p>
-            <p style={{ margin: 0, color: '#059669', fontSize: '0.8rem' }}>ID: {scannedAsset.id}</p>
-          </div>
-          <button
-            onClick={handleReset}
-            style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '5px', background: 'none', border: '1.5px solid #10b981', borderRadius: '10px', color: '#10b981', fontWeight: '700', padding: '6px 12px', cursor: 'pointer', fontSize: '0.85rem' }}
-          >
-            <RotateCcw size={14} /> Scan Lagi
+      <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#000', display: 'flex', flexDirection: 'column' }}>
+        <style>{`
+          #qr-reader {
+            border: none !important;
+          }
+          #qr-reader__dashboard { display: none !important; }
+          #qr-reader__header_message { display: none !important; }
+          @keyframes scanAnim {
+            0% { top: 5px; }
+            100% { top: 245px; }
+          }
+        `}</style>
+
+        {/* html5-qrcode renders here - centered naturally */}
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          <div id={scannerDivId} style={{ width: '100%', maxWidth: '500px' }} />
+        </div>
+
+        {/* Scanner Frame - decorative corners only, NO box-shadow */}
+        <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '260px', height: '260px', zIndex: 8, pointerEvents: 'none' }}>
+          {/* Corner TL */}
+          <div style={{ position: 'absolute', top: 0, left: 0, width: '45px', height: '45px', borderTop: '4px solid white', borderLeft: '4px solid white', borderTopLeftRadius: '16px' }} />
+          {/* Corner TR */}
+          <div style={{ position: 'absolute', top: 0, right: 0, width: '45px', height: '45px', borderTop: '4px solid white', borderRight: '4px solid white', borderTopRightRadius: '16px' }} />
+          {/* Corner BL */}
+          <div style={{ position: 'absolute', bottom: 0, left: 0, width: '45px', height: '45px', borderBottom: '4px solid white', borderLeft: '4px solid white', borderBottomLeftRadius: '16px' }} />
+          {/* Corner BR */}
+          <div style={{ position: 'absolute', bottom: 0, right: 0, width: '45px', height: '45px', borderBottom: '4px solid white', borderRight: '4px solid white', borderBottomRightRadius: '16px' }} />
+          {/* Scan Line */}
+          <div style={{ position: 'absolute', left: '10px', right: '10px', height: '3px', background: 'rgba(59,130,246,0.8)', boxShadow: '0 0 12px 3px rgba(59,130,246,0.4)', borderRadius: '2px', animation: 'scanAnim 2.5s ease-in-out infinite alternate' }} />
+        </div>
+
+        {/* Top Bar */}
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 10, padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <button onClick={handleClose} style={{ width: '44px', height: '44px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'white' }}>
+            <X size={22} />
           </button>
+          <span style={{ color: 'white', fontWeight: '800', fontSize: '1.1rem', textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>Scan QR</span>
+          <div style={{ width: '44px' }} />
         </div>
 
-        {/* Asset Card */}
-        <div className="tech-card" style={{ padding: 0, marginBottom: '2rem', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ height: '140px', overflow: 'hidden', position: 'relative' }}>
-            <img
-              src={scannedAsset.img ? `http://localhost:5000${scannedAsset.img}` : 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=800'}
-              alt="Asset"
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-            <div style={{ position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(255,255,255,0.9)', padding: '4px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: '800', color: '#0f172a' }}>
-              ID: {scannedAsset.id}
-            </div>
-          </div>
-          <div style={{ padding: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <span className={`task-badge ${scannedAsset.condition === 'Baik' ? 'badge-green' : 'badge-orange'}`}>
-                {scannedAsset.condition === 'Baik' ? 'Berfungsi Baik' : `Kondisi: ${scannedAsset.condition}`}
-              </span>
-              <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#94a3b8' }}>{(scannedAsset.category || '').toUpperCase()}</span>
-            </div>
-            <h2 style={{ fontSize: '1.6rem', fontWeight: '800', margin: '0 0 1rem 0', color: '#0f172a', letterSpacing: '-0.5px' }}>{scannedAsset.name}</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ padding: '8px', background: '#f8fafc', borderRadius: '10px' }}><MapPin size={18} color="#f97316" /></div>
-                <div>
-                  <p style={{ margin: 0, fontSize: '0.7rem', color: '#64748b', fontWeight: '700' }}>LOKASI</p>
-                  <p style={{ margin: 0, fontSize: '0.85rem', color: '#0f172a', fontWeight: '700' }}>{scannedAsset.room}</p>
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ padding: '8px', background: '#f8fafc', borderRadius: '10px' }}><CalendarCheck size={18} color="#3b82f6" /></div>
-                <div>
-                  <p style={{ margin: 0, fontSize: '0.7rem', color: '#64748b', fontWeight: '700' }}>PEMBELIAN</p>
-                  <p style={{ margin: 0, fontSize: '0.85rem', color: '#0f172a', fontWeight: '700' }}>{scannedAsset.purchaseDate || '-'}</p>
-                </div>
-              </div>
-            </div>
+        {/* Bottom text & buttons */}
+        <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 10, padding: '1.5rem', textAlign: 'center' }}>
+          <p style={{ color: 'white', fontWeight: '700', margin: '0 0 6px 0', fontSize: '1rem', textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>Arahkan ke QR Code</p>
+          <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.8rem', margin: '0 0 1.5rem 0' }}>Posisikan QR Code di dalam kotak pemindai</p>
+
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '1.5rem' }}>
+            <label style={{ width: '52px', height: '52px', borderRadius: '50%', background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'white' }}>
+              <ImageIcon size={22} />
+              <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleFileUpload} />
+            </label>
+            <button onClick={toggleFlash} style={{ width: '52px', height: '52px', borderRadius: '50%', background: isFlashOn ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.15)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: isFlashOn ? '#1e293b' : 'white', transition: 'all 0.3s' }}>
+              {isFlashOn ? <Zap size={22} /> : <ZapOff size={22} />}
+            </button>
           </div>
         </div>
-
-        <h3 style={{ fontSize: '1rem', fontWeight: '800', marginBottom: '1.2rem', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Log Aktivitas Terkini</h3>
-        <div className="timeline-list" style={{ marginBottom: '2.5rem' }}>
-          {activities.length > 0 ? activities.map((act, index) => (
-            <div className="timeline-card" style={{ padding: '1rem' }} key={index}>
-              <h4 style={{ margin: '0 0 6px 0', fontSize: '0.95rem', fontWeight: '800', color: '#0f172a' }}>{act.title}</h4>
-              <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748b', lineHeight: '1.5' }}>{act.notes}</p>
-              <span style={{ display: 'inline-block', marginTop: '8px', fontSize: '0.7rem', fontWeight: '700', color: '#94a3b8' }}>
-                {act.time} - Oleh: {act.pic}
-              </span>
-            </div>
-          )) : (
-            <div style={{ textAlign: 'center', padding: '1.5rem', color: '#94a3b8', background: '#f8fafc', borderRadius: '16px' }}>Belum ada log aktivitas.</div>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button onClick={() => setShowRepairModal(true)} className="btn-full" style={{ flex: 1, background: '#fef2f2', border: '2px solid #fecaca', color: '#ef4444', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
-            <AlertTriangle size={18} /> Tugas Perbaikan
-          </button>
-          <button onClick={() => navigate('/technician')} className="btn-full" style={{ flex: 1, background: '#eff6ff', border: '2px solid #bfdbfe', color: '#3b82f6', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
-            Dashboard
-          </button>
-        </div>
-
-        {/* Repair Creation Modal */}
-        {showRepairModal && (
-          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)', animation: 'fadeIn 0.2s ease-in-out' }}
-            onClick={() => { if (!isSubmittingRepair) setShowRepairModal(false); }}
-          >
-            <div 
-              style={{ background: 'white', borderRadius: '24px', padding: '1.5rem', maxWidth: '400px', width: '90%', boxShadow: '0 20px 60px rgba(0,0,0,0.15)', animation: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {repairSuccess ? (
-                <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
-                  <CheckCircle2 size={48} color="#10b981" style={{ marginBottom: '1rem' }} />
-                  <h3 style={{ margin: '0 0 0.5rem 0', fontWeight: '800', color: '#065f46' }}>Laporan Terkirim!</h3>
-                  <p style={{ margin: 0, color: '#059669', fontSize: '0.9rem' }}>Laporan perbaikan berhasil dibuat untuk {scannedAsset.name}.</p>
-                </div>
-              ) : (
-                <>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', color: '#0f172a' }}>Buat Laporan Perbaikan</h3>
-                    <button onClick={() => setShowRepairModal(false)} style={{ background: '#f1f5f9', border: 'none', borderRadius: '12px', padding: '8px', cursor: 'pointer', display: 'flex' }}>
-                      <X size={18} color="#64748b" />
-                    </button>
-                  </div>
-
-                  <div style={{ background: '#fff7ed', borderRadius: '12px', padding: '0.75rem', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <AlertTriangle size={20} color="#f97316" />
-                    <div>
-                      <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: '700', color: '#0f172a' }}>{scannedAsset.name}</p>
-                      <p style={{ margin: 0, fontSize: '0.75rem', color: '#64748b' }}>ID: {scannedAsset.id} | {scannedAsset.room}</p>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    <div>
-                      <label style={{ fontSize: '0.8rem', fontWeight: '800', display: 'block', marginBottom: '6px', color: '#475569' }}>DESKRIPSI KERUSAKAN</label>
-                      <textarea
-                        value={repairDescription}
-                        onChange={(e) => setRepairDescription(e.target.value)}
-                        placeholder="Jelaskan kerusakan yang ditemukan..."
-                        style={{ width: '100%', minHeight: '80px', padding: '0.75rem', borderRadius: '12px', border: '2px solid #e2e8f0', fontSize: '0.9rem', resize: 'none', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.8rem', fontWeight: '800', display: 'block', marginBottom: '6px', color: '#475569' }}>PRIORITAS</label>
-                      <select
-                        value={repairPriority}
-                        onChange={(e) => setRepairPriority(e.target.value)}
-                        style={{ width: '100%', padding: '0.75rem', borderRadius: '12px', border: '2px solid #e2e8f0', fontSize: '0.9rem', outline: 'none', fontFamily: 'inherit', background: 'white' }}
-                      >
-                        <option value="rendah">Rendah</option>
-                        <option value="sedang">Sedang</option>
-                        <option value="tinggi">Tinggi (Cito)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={handleCreateRepairFromScan}
-                    disabled={!repairDescription.trim() || isSubmittingRepair}
-                    style={{
-                      width: '100%', marginTop: '1.25rem', padding: '0.85rem',
-                      background: '#ef4444', color: 'white', border: 'none',
-                      borderRadius: '14px', fontSize: '0.95rem', fontWeight: '800',
-                      cursor: !repairDescription.trim() || isSubmittingRepair ? 'not-allowed' : 'pointer',
-                      opacity: !repairDescription.trim() || isSubmittingRepair ? 0.6 : 1,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                      transition: 'opacity 0.2s',
-                    }}
-                  >
-                    {isSubmittingRepair ? (
-                      <><Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /> Mengirim...</>
-                    ) : (
-                      <><AlertTriangle size={18} /> Kirim Laporan Perbaikan</>
-                    )}
-                  </button>
-
-                  <button
-                    onClick={() => { setShowRepairModal(false); navigate('/technician/repairs'); }}
-                    style={{ width: '100%', marginTop: '0.5rem', padding: '0.7rem', background: 'none', border: '1.5px solid #e2e8f0', borderRadius: '14px', fontSize: '0.85rem', fontWeight: '700', color: '#64748b', cursor: 'pointer' }}
-                  >
-                    Lihat Daftar Tugas Perbaikan
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        )}
       </div>
     );
-  };
+  }
 
+  // ═══════════════════════════════════════════════
+  // RENDER: IDLE / ERROR / LOADING / RESULT
+  // ═══════════════════════════════════════════════
   return (
     <>
+      <div style={{
+        position: 'relative', minHeight: 'calc(100vh - 120px)', margin: '-1.5rem',
+        backgroundColor: '#f8fafc', display: 'flex', flexDirection: 'column', overflowY: 'auto',
+      }}>
+        <div style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.2rem', fontWeight: '800', color: '#0f172a' }}>
+          <QrCode size={24} color="#f97316" /> SCAN ASET
+        </div>
+
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 1.5rem', gap: '1.5rem', maxWidth: '600px', margin: '0 auto', width: '100%' }}>
+
+          {/* LOADING */}
+          {scanState === 'loading' && (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
+              <Loader2 size={48} color="#f97316" style={{ animation: 'spin 1s linear infinite' }} />
+              <p style={{ fontWeight: '700', color: '#64748b' }}>Membaca data aset...</p>
+            </div>
+          )}
+
+          {/* IDLE / ERROR */}
+          {(scanState === 'idle' || scanState === 'error') && (
+            <>
+              <div style={{ width: '100%', background: 'white', borderRadius: '24px', padding: '2.5rem 1.5rem', boxShadow: '0 10px 40px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem', border: '1px solid #f1f5f9' }}>
+                <div style={{ width: '80px', height: '80px', borderRadius: '24px', background: '#fff7ed', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f97316' }}>
+                  <QrCode size={40} />
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <h3 style={{ margin: '0 0 8px 0', fontSize: '1.25rem', fontWeight: '800', color: '#0f172a' }}>Mulai Pemindaian</h3>
+                  <p style={{ margin: 0, color: '#64748b', fontSize: '0.9rem' }}>Gunakan kamera atau upload foto QR Code</p>
+                </div>
+                <div style={{ display: 'flex', width: '100%', gap: '10px' }}>
+                  <button onClick={() => setScanState('camera')} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', background: '#f97316', color: 'white', border: 'none', borderRadius: '16px', padding: '1rem', fontWeight: '800', cursor: 'pointer', boxShadow: '0 8px 20px rgba(249,115,22,0.3)' }}>
+                    <QrCode size={20} /> Buka Kamera
+                  </button>
+                  <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '56px', background: '#f1f5f9', borderRadius: '16px', cursor: 'pointer' }}>
+                    <ImageIcon size={22} color="#475569" />
+                    <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleFileUpload} />
+                  </label>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%' }}>
+                <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
+                <span style={{ color: '#94a3b8', fontSize: '0.8rem', fontWeight: '700' }}>ATAU INPUT MANUAL</span>
+                <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
+              </div>
+
+              <form onSubmit={handleManualSearch} style={{ display: 'flex', gap: '8px', width: '100%' }}>
+                <input type="text" value={assetIdInput} onChange={(e) => setAssetIdInput(e.target.value)} placeholder="Ketik ID Aset (Contoh: AST-001)" style={{ flex: 1, padding: '1rem', borderRadius: '16px', border: '2px solid #e2e8f0', background: 'white', fontSize: '0.95rem', fontWeight: '700', outline: 'none' }} />
+                <button type="submit" disabled={!assetIdInput.trim()} style={{ padding: '0 1.25rem', borderRadius: '16px', background: '#f97316', border: 'none', cursor: 'pointer', opacity: !assetIdInput.trim() ? 0.5 : 1 }}>
+                  <Search size={22} color="white" />
+                </button>
+              </form>
+
+              {scanState === 'error' && (
+                <div style={{ padding: '0.85rem', background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: '12px', color: '#ef4444', fontSize: '0.85rem', fontWeight: '700', textAlign: 'center', width: '100%' }}>
+                  {errorMsg}
+                </div>
+              )}
+            </>
+          )}
+
+          {/* RESULT */}
+          {scanState === 'result' && scannedAsset && (() => {
+            const asset = scannedAsset;
+            const imgSrc = asset.img
+              ? (asset.img.startsWith('http') ? asset.img : `http://localhost:5000${asset.img.startsWith('/') ? '' : '/'}${asset.img}`)
+              : null;
+            const condColor = asset.condition === 'Baik' ? { bg: '#dcfce7', text: '#166534' } : asset.condition === 'Rusak' ? { bg: '#fee2e2', text: '#991b1b' } : { bg: '#ffedd5', text: '#c2410c' };
+            const statusColor = asset.status === 'Tersedia' ? { bg: '#dbeafe', text: '#1e40af' } : { bg: '#fef3c7', text: '#92400e' };
+            const formatDate = (d) => d ? new Date(d).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-';
+            const formatPrice = (p) => p ? `Rp ${Number(p).toLocaleString('id-ID')}` : '-';
+            const activeRepair = (asset.repairs || []).find(r => ['Pending', 'Menunggu', 'Proses', 'In Progress'].includes(r.status));
+
+            return (
+            <div style={{ width: '100%', animation: 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)', paddingBottom: '2rem' }}>
+              {/* Success Banner */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '16px', padding: '0.85rem 1rem', marginBottom: '1.25rem' }}>
+                <CheckCircle2 size={24} color="#10b981" />
+                <div style={{ flex: 1 }}>
+                  <p style={{ margin: 0, fontWeight: '800', color: '#065f46', fontSize: '0.85rem' }}>ASET DITEMUKAN</p>
+                  <p style={{ margin: 0, color: '#059669', fontSize: '0.75rem' }}>ID: {asset.id}</p>
+                </div>
+                <button onClick={handleReset} style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'none', border: '1.5px solid #10b981', borderRadius: '10px', color: '#10b981', fontWeight: '700', padding: '5px 10px', cursor: 'pointer', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
+                  <RotateCcw size={13} /> Scan Lagi
+                </button>
+              </div>
+
+              {/* Asset Photo & Name Card */}
+              <div style={{ background: 'white', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '1rem', border: '1px solid #f1f5f9' }}>
+                {imgSrc ? (
+                  <div style={{ height: '180px', position: 'relative', background: '#f1f5f9' }}>
+                    <img src={imgSrc} alt={asset.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      onError={(e) => { e.target.style.display = 'none'; }}
+                    />
+                  </div>
+                ) : (
+                  <div style={{ height: '100px', background: 'linear-gradient(135deg, #f97316 0%, #fb923c 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <QrCode size={40} color="rgba(255,255,255,0.5)" />
+                  </div>
+                )}
+                <div style={{ padding: '1.25rem' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+                    <span style={{ fontSize: '0.7rem', fontWeight: '800', padding: '3px 8px', borderRadius: '8px', background: condColor.bg, color: condColor.text }}>{asset.condition}</span>
+                    <span style={{ fontSize: '0.7rem', fontWeight: '800', padding: '3px 8px', borderRadius: '8px', background: statusColor.bg, color: statusColor.text }}>{asset.status}</span>
+                    <span style={{ fontSize: '0.7rem', fontWeight: '700', padding: '3px 8px', borderRadius: '8px', background: '#f1f5f9', color: '#64748b' }}>{asset.category}</span>
+                  </div>
+                  <h2 style={{ fontSize: '1.3rem', fontWeight: '800', margin: '0 0 4px 0', color: '#0f172a', lineHeight: '1.3' }}>{asset.name}</h2>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: '#94a3b8', fontWeight: '600' }}>ID: {asset.id}</p>
+                </div>
+              </div>
+
+              {/* Detail Info Grid */}
+              <div style={{ background: 'white', borderRadius: '20px', padding: '1.25rem', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '1rem', border: '1px solid #f1f5f9' }}>
+                <p style={{ margin: '0 0 1rem 0', fontSize: '0.75rem', fontWeight: '800', color: '#94a3b8', letterSpacing: '0.5px' }}>INFORMASI ASET</p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8', fontWeight: '700' }}>LOKASI / RUANGAN</p>
+                    <p style={{ margin: '2px 0 0 0', fontSize: '0.85rem', color: '#0f172a', fontWeight: '700' }}>{asset.room || '-'}</p>
+                  </div>
+                  <div>
+                    <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8', fontWeight: '700' }}>NO. SERI</p>
+                    <p style={{ margin: '2px 0 0 0', fontSize: '0.85rem', color: '#0f172a', fontWeight: '700' }}>{asset.serialNumber || '-'}</p>
+                  </div>
+                  <div>
+                    <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8', fontWeight: '700' }}>TANGGAL PEMBELIAN</p>
+                    <p style={{ margin: '2px 0 0 0', fontSize: '0.85rem', color: '#0f172a', fontWeight: '700' }}>{formatDate(asset.purchaseDate)}</p>
+                  </div>
+                  <div>
+                    <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8', fontWeight: '700' }}>GARANSI SAMPAI</p>
+                    <p style={{ margin: '2px 0 0 0', fontSize: '0.85rem', color: '#0f172a', fontWeight: '700' }}>{formatDate(asset.warrantyEnd)}</p>
+                  </div>
+                  <div>
+                    <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8', fontWeight: '700' }}>HARGA PEROLEHAN</p>
+                    <p style={{ margin: '2px 0 0 0', fontSize: '0.85rem', color: '#0f172a', fontWeight: '700' }}>{formatPrice(asset.price)}</p>
+                  </div>
+                  <div>
+                    <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8', fontWeight: '700' }}>KATEGORI</p>
+                    <p style={{ margin: '2px 0 0 0', fontSize: '0.85rem', color: '#0f172a', fontWeight: '700' }}>{asset.category || '-'}</p>
+                  </div>
+                </div>
+                {asset.description && (
+                  <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
+                    <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8', fontWeight: '700' }}>DESKRIPSI</p>
+                    <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: '#475569', lineHeight: '1.5' }}>{asset.description}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Riwayat Perbaikan */}
+              {(asset.repairs || []).length > 0 && (
+                <div style={{ background: 'white', borderRadius: '20px', padding: '1.25rem', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '1rem', border: '1px solid #f1f5f9' }}>
+                  <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.75rem', fontWeight: '800', color: '#94a3b8', letterSpacing: '0.5px' }}>{'RIWAYAT PERBAIKAN (' + (asset.repairs || []).length + ')'}</p>
+                  {(asset.repairs || []).slice(0, 3).map((r, i) => {
+                    return (
+                      <div key={i} style={{ padding: '0.75rem', background: '#f8fafc', borderRadius: '12px', marginBottom: i < 2 ? '8px' : 0 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                          <span style={{ fontSize: '0.8rem', fontWeight: '700', color: '#0f172a' }}>{r.description ? r.description.substring(0, 40) : '-'}{r.description && r.description.length > 40 ? '...' : ''}</span>
+                          <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 6px', borderRadius: '6px',
+                            background: r.status === 'Selesai' || r.status === 'Completed' ? '#dcfce7' : r.status === 'Pending' ? '#ffedd5' : '#dbeafe',
+                            color: r.status === 'Selesai' || r.status === 'Completed' ? '#166534' : r.status === 'Pending' ? '#c2410c' : '#1e40af',
+                          }}>{r.status}</span>
+                        </div>
+                        <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8' }}>
+                          {r.date ? new Date(r.date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
+                          {r.technicianName ? ` • ${r.technicianName}` : ''}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Guidebook - Manual Book */}
+              {asset.manualBook && (
+                <div style={{ background: 'white', borderRadius: '20px', padding: '1.25rem', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '1rem', border: '1px solid #f1f5f9' }}>
+                  <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.75rem', fontWeight: '800', color: '#94a3b8', letterSpacing: '0.5px' }}>GUIDEBOOK / MANUAL</p>
+                  <a
+                    href={asset.manualBook.startsWith('http') ? asset.manualBook : `http://localhost:5000${asset.manualBook.startsWith('/') ? '' : '/'}${asset.manualBook}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '1rem', background: '#eff6ff', borderRadius: '14px', textDecoration: 'none', border: '1px solid #bfdbfe', transition: 'background 0.2s' }}
+                  >
+                    <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#3b82f6', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <BookOpen size={22} color="white" />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: '700', color: '#1e40af' }}>Buka Manual Book</p>
+                      <p style={{ margin: '2px 0 0 0', fontSize: '0.75rem', color: '#60a5fa', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {asset.manualBook.split('/').pop()}
+                      </p>
+                    </div>
+                    <ExternalLink size={20} color="#3b82f6" />
+                  </a>
+                </div>
+              )}
+
+              {/* Action Buttons */}
+              <div style={{ display: 'flex', gap: '8px' }}>
+                {activeRepair ? (
+                  <button onClick={() => navigate(`/technician/repairs?ticketId=${activeRepair.id}`)} style={{ flex: 1, background: '#fffbeb', border: '2px solid #fde68a', color: '#d97706', padding: '0.9rem', borderRadius: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}>
+                    <Wrench size={16} /> Mulai Perbaikan
+                  </button>
+                ) : (
+                  <button onClick={() => setShowRepairModal(true)} style={{ flex: 1, background: '#fef2f2', border: '2px solid #fecaca', color: '#ef4444', padding: '0.9rem', borderRadius: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}>
+                    <AlertTriangle size={16} /> Lapor Kerusakan
+                  </button>
+                )}
+                <button onClick={() => navigate('/technician')} style={{ flex: 1, background: '#eff6ff', border: '2px solid #bfdbfe', color: '#3b82f6', padding: '0.9rem', borderRadius: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}>
+                  Dashboard
+                </button>
+              </div>
+            </div>
+            );
+          })()}
+        </div>
+      </div>
+
+      {/* Repair Modal */}
+      {showRepairModal && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)' }} onClick={() => { if (!isSubmittingRepair) setShowRepairModal(false); }}>
+          <div style={{ background: 'white', borderRadius: '24px', padding: '1.5rem', maxWidth: '400px', width: '90%', boxShadow: '0 20px 60px rgba(0,0,0,0.15)' }} onClick={e => e.stopPropagation()}>
+            {repairSuccess ? (
+              <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+                <CheckCircle2 size={48} color="#10b981" style={{ marginBottom: '1rem' }} />
+                <h3 style={{ margin: '0 0 0.5rem 0', fontWeight: '800', color: '#065f46' }}>Laporan Terkirim!</h3>
+              </div>
+            ) : (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', color: '#0f172a' }}>Lapor Kerusakan</h3>
+                  <button onClick={() => setShowRepairModal(false)} style={{ background: '#f1f5f9', border: 'none', borderRadius: '12px', padding: '8px', cursor: 'pointer' }}><X size={18} color="#64748b" /></button>
+                </div>
+                <textarea value={repairDescription} onChange={(e) => setRepairDescription(e.target.value)} placeholder="Jelaskan kerusakan..." style={{ width: '100%', minHeight: '80px', padding: '0.75rem', borderRadius: '12px', border: '2px solid #e2e8f0', fontSize: '0.9rem', marginBottom: '1rem', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'none' }} />
+                <button onClick={handleCreateRepairFromScan} disabled={!repairDescription.trim() || isSubmittingRepair} style={{ width: '100%', padding: '0.85rem', background: '#ef4444', color: 'white', border: 'none', borderRadius: '14px', fontSize: '0.95rem', fontWeight: '800', cursor: 'pointer', opacity: !repairDescription.trim() || isSubmittingRepair ? 0.6 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                  {isSubmittingRepair ? <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /> : <AlertTriangle size={18} />} Kirim Laporan
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       <style>{`
-        .scanner-frame {
-          width: 260px; height: 260px;
-          position: relative; border-radius: 20px;
-          box-shadow: 0 0 0 9999px rgba(0,0,0,0.4);
-          overflow: hidden;
-        }
-        .scanner-corner {
-          position: absolute; width: 40px; height: 40px;
-          border-color: #f97316; border-style: solid; border-width: 0;
-          z-index: 20; border-radius: 8px;
-        }
-        .top-left    { top: 0; left: 0;  border-top-width: 5px; border-left-width: 5px;  border-top-left-radius: 20px; }
-        .top-right   { top: 0; right: 0; border-top-width: 5px; border-right-width: 5px; border-top-right-radius: 20px; }
-        .bottom-left { bottom: 0; left: 0;  border-bottom-width: 5px; border-left-width: 5px;  border-bottom-left-radius: 20px; }
-        .bottom-right{ bottom: 0; right: 0; border-bottom-width: 5px; border-right-width: 5px; border-bottom-right-radius: 20px; }
-        @keyframes smoothScan {
-          0%   { transform: translateY(-100%); opacity: 0; }
-          10%  { opacity: 1; }
-          50%  { transform: translateY(130px); }
-          90%  { opacity: 1; }
-          100% { transform: translateY(260px); opacity: 0; }
-        }
-        .smooth-scan-line {
-          position: absolute; left: 0; right: 0; top: 0; height: 8px;
-          background: linear-gradient(to bottom, rgba(249,115,22,0), rgba(249,115,22,1));
-          box-shadow: 0 5px 20px 5px rgba(249,115,22,0.4);
-          animation: smoothScan 2.5s cubic-bezier(0.4,0,0.2,1) infinite alternate;
-          z-index: 15; border-radius: 4px;
-        }
         @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes spin { 100% { transform: rotate(360deg); } }
-        /* Override html5-qrcode default styles */
-        #qr-reader { border: none !important; }
-        #qr-reader video { border-radius: 16px; }
-        #qr-reader__scan_region { border-radius: 16px; }
-        #qr-reader__dashboard { display: none !important; }
       `}</style>
-      {scanState === 'result' ? renderResult() : renderScanView()}
     </>
   );
 };

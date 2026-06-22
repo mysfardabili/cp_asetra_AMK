@@ -18,6 +18,13 @@ cloudinary.config({
  */
 export const uploadToCloudinary = (fileBuffer, folder, options = {}) => {
   return new Promise((resolve, reject) => {
+    if (!process.env.CLOUDINARY_API_KEY || process.env.CLOUDINARY_API_KEY === 'demo') {
+      console.log('[Cloudinary Mock] Bypassing upload because api_key is demo');
+      return resolve({
+        url: 'https://res.cloudinary.com/demo/image/upload/v1312461204/sample.jpg',
+        publicId: 'dummy_public_id'
+      });
+    }
     const uploadStream = cloudinary.uploader.upload_stream(
       {
         folder,
@@ -45,7 +52,7 @@ export const uploadToCloudinary = (fileBuffer, folder, options = {}) => {
  */
 export const deleteFromCloudinary = async (publicId) => {
   try {
-    if (!publicId) return;
+    if (!publicId || !process.env.CLOUDINARY_API_KEY || process.env.CLOUDINARY_API_KEY === 'demo') return;
     await cloudinary.uploader.destroy(publicId);
     console.log(`[Cloudinary] File dihapus: ${publicId}`);
   } catch (error) {

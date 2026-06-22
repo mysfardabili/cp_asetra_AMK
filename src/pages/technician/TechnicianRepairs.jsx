@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search, ChevronLeft, CheckCircle, AlertTriangle, MapPin, Wrench, FileText, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
 import Toast from '../../components/Toast';
 
 const TechnicianRepairs = () => {
+  const [searchParams] = useSearchParams();
   const [view, setView] = useState('list');
   const [repairs, setRepairs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -19,6 +21,14 @@ const TechnicianRepairs = () => {
     try {
       const data = await api.get('/repairs');
       setRepairs(data);
+      
+      const autoTicketId = searchParams.get('ticketId');
+      if (autoTicketId) {
+        const ticket = data.find(r => r.id.toString() === autoTicketId);
+        if (ticket) {
+          openDetail(ticket);
+        }
+      }
     } catch (err) {
       console.error(err);
     } finally {

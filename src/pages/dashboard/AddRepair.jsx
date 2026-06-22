@@ -4,6 +4,7 @@ import { AlertTriangle, QrCode, ArrowLeft, Loader2 } from 'lucide-react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { api } from '../../services/api';
 import Toast from '../../components/Toast';
+import AssetAutocomplete from '../../components/AssetAutocomplete';
 
 // Utilitas untuk mengekstrak Asset ID dari teks QR Code (bisa berupa teks biasa atau URL)
 const extractAssetId = (text) => {
@@ -152,16 +153,16 @@ const AddRepair = () => {
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">ID Aset / Scan QR</label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  name="assetId"
-                  className="flex-1 px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]"
-                  placeholder="Contoh: AST-002"
-                  required
-                  value={assetId}
-                  onChange={(e) => setAssetId(e.target.value)}
-                />
+              <div className="flex gap-2 w-full">
+                <div className="flex-1">
+                  <AssetAutocomplete 
+                    name="assetId"
+                    value={assetId}
+                    onChange={setAssetId}
+                    placeholder="Contoh: AST-002"
+                    required
+                  />
+                </div>
                 <button
                   type="button"
                   className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-4 rounded-custom-md font-semibold text-sm inline-flex items-center no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
