@@ -97,6 +97,7 @@ export const createAsset = async (req, res) => {
       status,
       purchaseDate,
       warrantyEnd,
+      vendor,
       description,
     } = req.body;
 
@@ -174,6 +175,7 @@ export const createAsset = async (req, res) => {
       img,
       manualBook,
       invoice,
+      vendor,
       description,
     });
 
@@ -217,6 +219,7 @@ export const updateAsset = async (req, res) => {
       status,
       purchaseDate,
       warrantyEnd,
+      vendor,
       description,
     } = req.body;
 
@@ -281,6 +284,7 @@ export const updateAsset = async (req, res) => {
       img,
       manualBook,
       invoice,
+      vendor: vendor !== undefined ? vendor : asset.vendor,
       description: description !== undefined ? description : asset.description,
     });
 

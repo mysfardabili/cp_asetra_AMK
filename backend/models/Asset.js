@@ -58,6 +58,10 @@ const Asset = sequelize.define('Asset', {
     type: DataTypes.STRING,
     allowNull: true,
   },
+  vendor: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
   description: {
     type: DataTypes.TEXT,
     allowNull: true,

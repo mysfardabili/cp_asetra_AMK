@@ -147,31 +147,31 @@ const seedDatabase = async () => {
 
     // Seed Mutations for AST-001
     await Mutation.bulkCreate([
-      { id: 'M-05', assetId: 'AST-001', date: '2024-02-01', sourceLocation: 'Ruang Radiologi 1', targetLocation: 'Ruang Radiologi 2', requesterName: 'Siti (Kepala Ruangan)', status: 'Approved', notes: 'Mutasi rutin untuk penyeimbangan alat.' },
-      { id: 'M-04', assetId: 'AST-001', date: '2024-01-10', sourceLocation: 'Gudang Alat', targetLocation: 'Ruang Radiologi 1', requesterName: 'Budi (Admin)', status: 'Approved', notes: 'Penyiapan operasional setelah maintenance.' },
-      { id: 'M-03', assetId: 'AST-001', date: '2023-11-20', sourceLocation: 'Lab Sementara', targetLocation: 'Gudang Alat', requesterName: 'Budi (Admin)', status: 'Approved' },
-      { id: 'M-02', assetId: 'AST-001', date: '2023-11-15', sourceLocation: 'Ruang Radiologi 1', targetLocation: 'Lab Sementara', requesterName: 'Siti (Kepala Ruangan)', status: 'Approved' },
-      { id: 'M-01', assetId: 'AST-001', date: '2023-10-10', sourceLocation: 'Gudang Pusat', targetLocation: 'Ruang Radiologi 1', requesterName: 'Budi (Admin)', status: 'Approved' },
-      { id: 'M-06', assetId: 'AST-005', date: '2026-06-12', sourceLocation: 'Kamar Mawar 101', targetLocation: 'Kamar Melati 202', requesterName: 'Ns. Ratna', status: 'Pending', notes: 'Bed dipindahkan karena kamar Mawar direnovasi.' },
+      { id: 'MUT-005', assetId: 'AST-001', date: '2024-02-01', sourceLocation: 'Ruang Radiologi 1', targetLocation: 'Ruang Radiologi 2', requesterName: 'Siti (Kepala Ruangan)', status: 'Approved', notes: 'Mutasi rutin untuk penyeimbangan alat.' },
+      { id: 'MUT-004', assetId: 'AST-001', date: '2024-01-10', sourceLocation: 'Gudang Alat', targetLocation: 'Ruang Radiologi 1', requesterName: 'Budi (Admin)', status: 'Approved', notes: 'Penyiapan operasional setelah maintenance.' },
+      { id: 'MUT-003', assetId: 'AST-001', date: '2023-11-20', sourceLocation: 'Lab Sementara', targetLocation: 'Gudang Alat', requesterName: 'Budi (Admin)', status: 'Approved' },
+      { id: 'MUT-002', assetId: 'AST-001', date: '2023-11-15', sourceLocation: 'Ruang Radiologi 1', targetLocation: 'Lab Sementara', requesterName: 'Siti (Kepala Ruangan)', status: 'Approved' },
+      { id: 'MUT-001', assetId: 'AST-001', date: '2023-10-10', sourceLocation: 'Gudang Pusat', targetLocation: 'Ruang Radiologi 1', requesterName: 'Budi (Admin)', status: 'Approved' },
+      { id: 'MUT-006', assetId: 'AST-005', date: '2026-06-12', sourceLocation: 'Kamar Mawar 101', targetLocation: 'Kamar Melati 202', requesterName: 'Ns. Ratna', status: 'Pending', notes: 'Bed dipindahkan karena kamar Mawar direnovasi.' },
     ]);
 
     // Seed Repairs for AST-001 & AST-002
     await Repair.bulkCreate([
-      { id: 'R-05', assetId: 'AST-001', reporterName: 'Budi (Admin)', date: '2024-05-20', description: 'Pembersihan filter rutin', technicianName: 'Andi (Teknisi)', status: 'Selesai', notes: 'Filter dibersihkan dengan kompresor udara. Suhu operasional kembali stabil.', completionDate: '2024-05-20' },
-      { id: 'R-04', assetId: 'AST-001', reporterName: 'Budi (Admin)', date: '2024-04-15', description: 'Kalibrasi ulang sensor', technicianName: 'Tono', status: 'Selesai', notes: 'Kalibrasi ulang diselesaikan menggunakan kalibrator eksternal.', completionDate: '2024-04-15' },
-      { id: 'R-03', assetId: 'AST-001', reporterName: 'Budi (Admin)', date: '2024-04-02', description: 'Update firmware sistem', technicianName: 'Rudi', status: 'Selesai', notes: 'Firmware diperbarui ke v4.2.1.', completionDate: '2024-04-02' },
-      { id: 'R-02', assetId: 'AST-001', reporterName: 'Budi (Admin)', date: '2024-03-12', description: 'Kabel power longgar', technicianName: 'Andi (Teknisi)', status: 'Selesai', notes: 'Konektor diganti dengan suku cadang baru.', completionDate: '2024-03-12' },
-      { id: 'R-01', assetId: 'AST-001', reporterName: 'Ns. Ratna', date: '2024-01-05', description: 'Layar berkedip saat dinyalakan', technicianName: 'Tono', status: 'Selesai', notes: 'Masalah pada inverter layar. Disolder ulang.', completionDate: '2024-01-05' },
-      { id: 'R-06', assetId: 'AST-002', reporterName: 'Ns. Ratna', date: '2026-06-11', description: 'Layar bergaris dan redup.', technicianName: 'Andi (Teknisi)', status: 'Proses', notes: 'Menunggu suku cadang LCD panel dari vendor.' },
+      { id: 'REP-005', assetId: 'AST-001', reporterName: 'Budi (Admin)', date: '2024-05-20', description: 'Pembersihan filter rutin', technicianName: 'Andi (Teknisi)', status: 'Selesai', notes: 'Filter dibersihkan dengan kompresor udara. Suhu operasional kembali stabil.', completionDate: '2024-05-20' },
+      { id: 'REP-004', assetId: 'AST-001', reporterName: 'Budi (Admin)', date: '2024-04-15', description: 'Kalibrasi ulang sensor', technicianName: 'Tono', status: 'Selesai', notes: 'Kalibrasi ulang diselesaikan menggunakan kalibrator eksternal.', completionDate: '2024-04-15' },
+      { id: 'REP-003', assetId: 'AST-001', reporterName: 'Budi (Admin)', date: '2024-04-02', description: 'Update firmware sistem', technicianName: 'Rudi', status: 'Selesai', notes: 'Firmware diperbarui ke v4.2.1.', completionDate: '2024-04-02' },
+      { id: 'REP-002', assetId: 'AST-001', reporterName: 'Budi (Admin)', date: '2024-03-12', description: 'Kabel power longgar', technicianName: 'Andi (Teknisi)', status: 'Selesai', notes: 'Konektor diganti dengan suku cadang baru.', completionDate: '2024-03-12' },
+      { id: 'REP-001', assetId: 'AST-001', reporterName: 'Ns. Ratna', date: '2024-01-05', description: 'Layar berkedip saat dinyalakan', technicianName: 'Tono', status: 'Selesai', notes: 'Masalah pada inverter layar. Disolder ulang.', completionDate: '2024-01-05' },
+      { id: 'REP-006', assetId: 'AST-002', reporterName: 'Ns. Ratna', date: '2026-06-11', description: 'Layar bergaris dan redup.', technicianName: 'Andi (Teknisi)', status: 'Proses', notes: 'Menunggu suku cadang LCD panel dari vendor.' },
     ]);
 
     // Seed Calibrations
     await Calibration.bulkCreate([
-      { id: 'C-04', assetId: 'AST-001', calibrationDate: null, nextCalibrationDate: '2027-01-22', vendor: 'PT Kalibrasi Medika', status: 'Menunggu', notes: 'Jadwal kalibrasi tahunan.' },
-      { id: 'C-03', assetId: 'AST-001', calibrationDate: '2024-01-22', nextCalibrationDate: '2025-01-22', vendor: 'PT Kalibrasi Medika', status: 'Lulus', certificateNumber: 'CERT-USG-2024-112' },
-      { id: 'C-02', assetId: 'AST-001', calibrationDate: '2023-01-20', nextCalibrationDate: '2024-01-20', vendor: 'BMKG / internal', status: 'Lulus', certificateNumber: 'CERT-USG-2023-005' },
-      { id: 'C-01', assetId: 'AST-001', calibrationDate: '2022-01-15', nextCalibrationDate: '2023-01-15', vendor: 'BMKG / internal', status: 'Lulus', certificateNumber: 'CERT-USG-2022-001' },
-      { id: 'C-05', assetId: 'AST-004', calibrationDate: null, nextCalibrationDate: '2026-06-14', vendor: 'Balai Pengamanan Alat Kesehatan (BPAK)', status: 'Menunggu', notes: 'Jadwal mendesak.' },
+      { id: 'CAL-004', assetId: 'AST-001', calibrationDate: null, nextCalibrationDate: '2027-01-22', vendor: 'PT Kalibrasi Medika', status: 'Menunggu', notes: 'Jadwal kalibrasi tahunan.' },
+      { id: 'CAL-003', assetId: 'AST-001', calibrationDate: '2024-01-22', nextCalibrationDate: '2025-01-22', vendor: 'PT Kalibrasi Medika', status: 'Lulus', certificateNumber: 'CERT-USG-2024-112' },
+      { id: 'CAL-002', assetId: 'AST-001', calibrationDate: '2023-01-20', nextCalibrationDate: '2024-01-20', vendor: 'BMKG / internal', status: 'Lulus', certificateNumber: 'CERT-USG-2023-005' },
+      { id: 'CAL-001', assetId: 'AST-001', calibrationDate: '2022-01-15', nextCalibrationDate: '2023-01-15', vendor: 'BMKG / internal', status: 'Lulus', certificateNumber: 'CERT-USG-2022-001' },
+      { id: 'CAL-005', assetId: 'AST-004', calibrationDate: null, nextCalibrationDate: '2026-06-14', vendor: 'Balai Pengamanan Alat Kesehatan (BPAK)', status: 'Menunggu', notes: 'Jadwal mendesak.' },
     ]);
 
     // Seed Requests
