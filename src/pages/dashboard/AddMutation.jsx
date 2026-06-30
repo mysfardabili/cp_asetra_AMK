@@ -36,7 +36,7 @@ const AddMutation = () => {
       }
       try {
         const data = await api.get(`/assets/${assetId.trim()}`);
-        setSourceLocation(data.room || 'Gudang Alat');
+        setSourceLocation(data.room?.name || data.room || 'Gudang Alat');
         setAssetName(data.name || 'Tidak diketahui');
       } catch (err) {
         setSourceLocation('Aset tidak ditemukan');
@@ -148,7 +148,7 @@ const AddMutation = () => {
               <label className="text-sm font-semibold text-text-main">Lokasi Tujuan</label>
               <select name="targetLocation" className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" required defaultValue="">
                 <option value="" disabled>Pilih Ruangan Tujuan</option>
-                {rooms.map(r => <option key={r.id} value={r.name}>{r.name}</option>)}
+                {rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
             </div>
           </div>

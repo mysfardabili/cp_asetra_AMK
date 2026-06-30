@@ -416,7 +416,7 @@ const TechnicianScan = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
                     <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8', fontWeight: '700' }}>LOKASI / RUANGAN</p>
-                    <p style={{ margin: '2px 0 0 0', fontSize: '0.85rem', color: '#0f172a', fontWeight: '700' }}>{asset.room || '-'}</p>
+                    <p style={{ margin: '2px 0 0 0', fontSize: '0.85rem', color: '#0f172a', fontWeight: '700' }}>{asset.room?.name || asset.room || '-'}</p>
                   </div>
                   <div>
                     <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8', fontWeight: '700' }}>NO. SERI</p>

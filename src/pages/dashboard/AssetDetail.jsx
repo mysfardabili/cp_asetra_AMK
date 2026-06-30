@@ -24,10 +24,20 @@ const AssetDetail = () => {
     setShowToast(true);
   };
 
+  const handleDownload = (url, type) => {
+    if (!url) {
+      showNotification(`File ${type} tidak tersedia untuk aset ini.`);
+      return;
+    }
+    showNotification(`Membuka file ${type}...`);
+    window.open(url, '_blank');
+  };
+
   const handlePrint = () => {
     const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(window.location.origin + '/technician/scan?assetId=' + asset.id);
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<html><head><title>Cetak QR - ' + asset.id + '</title><style>@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap");body{font-family:"Inter",sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background-color:#fff}.label-card{border:3px solid #0f172a;border-radius:16px;padding:20px;width:300px;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,0.05)}.header{font-size:0.8rem;font-weight:800;color:#f97316;letter-spacing:1px;margin-bottom:12px;border-bottom:2px solid #f1f5f9;padding-bottom:8px}.qr-img{width:180px;height:180px;margin:10px auto}.asset-id{font-size:1.25rem;font-weight:800;color:#0f172a;margin:10px 0 5px 0}.asset-name{font-size:0.95rem;font-weight:600;color:#475569;margin:0 0 5px 0}.asset-room{font-size:0.8rem;font-weight:600;color:#64748b;margin:0}.footer-text{font-size:0.65rem;color:#94a3b8;margin-top:15px;border-top:1px solid #f1f5f9;padding-top:8px}</style></head><body><div class="label-card"><div class="header">ASETRA HOSPITAL MANAGEMENT</div><img class="qr-img" src="' + qrUrl + '" alt="QR Code" /><div class="asset-id">' + asset.id + '</div><div class="asset-name">' + asset.name + '</div><div class="asset-room">Ruangan: ' + asset.room + '</div><div class="footer-text">Pindai dengan Kamera HP untuk Lapor / Detail</div></div><script>window.onload=function(){window.print();setTimeout(function(){window.close();},500);};</script></body></html>');
+    const roomName = asset.room?.name || asset.room || '-';
+    printWindow.document.write('<html><head><title>Cetak QR - ' + asset.id + '</title><style>@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap");body{font-family:"Inter",sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background-color:#fff}.label-card{border:3px solid #0f172a;border-radius:16px;padding:20px;width:300px;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,0.05)}.header{font-size:0.8rem;font-weight:800;color:#f97316;letter-spacing:1px;margin-bottom:12px;border-bottom:2px solid #f1f5f9;padding-bottom:8px}.qr-img{width:180px;height:180px;margin:10px auto}.asset-id{font-size:1.25rem;font-weight:800;color:#0f172a;margin:10px 0 5px 0}.asset-name{font-size:0.95rem;font-weight:600;color:#475569;margin:0 0 5px 0}.asset-room{font-size:0.8rem;font-weight:600;color:#64748b;margin:0}.footer-text{font-size:0.65rem;color:#94a3b8;margin-top:15px;border-top:1px solid #f1f5f9;padding-top:8px}</style></head><body><div class="label-card"><div class="header">ASETRA HOSPITAL MANAGEMENT</div><img class="qr-img" src="' + qrUrl + '" alt="QR Code" /><div class="asset-id">' + asset.id + '</div><div class="asset-name">' + asset.name + '</div><div class="asset-room">Ruangan: ' + roomName + '</div><div class="footer-text">Pindai dengan Kamera HP untuk Lapor / Detail</div></div><script>window.onload=function(){window.print();setTimeout(function(){window.close();},500);};</script></body></html>');
     printWindow.document.close();
   };
 
@@ -183,7 +193,7 @@ const AssetDetail = () => {
             <div className="info-card-small">
               <p className="text-text-muted text-xs uppercase tracking-wider mb-2">Lokasi Saat Ini</p>
               <p className="text-text-main font-bold flex items-center gap-2 text-lg">
-                <MapPin size={20} color="#f97316" /> {asset.room}
+                <MapPin size={20} color="#f97316" /> {asset.room?.name || asset.room || '-'}
               </p>
             </div>
             <div className="info-card-small">
@@ -239,15 +249,15 @@ const AssetDetail = () => {
               </div>
             </div>
             <div>
-              <h3 className="text-xl font-bold text-text-main border-b border-border pb-2 mb-6">Dokumen Tambahan</h3>
+               <h3 className="text-xl font-bold text-text-main border-b border-border pb-2 mb-6">Dokumen Tambahan</h3>
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between p-4 border border-border rounded-xl">
                   <div className="flex items-center gap-3 font-medium text-text-main"><FileText size={20} color="#f97316" /> Manual Book.pdf</div>
-                  <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all text-xs px-3 py-1.5" onClick={() => showNotification('Mengunduh Manual Book.pdf...')}><Download size={14} /> Unduh</button>
+                  <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all text-xs px-3 py-1.5" onClick={() => handleDownload(asset.manualBook, 'Manual Book')}><Download size={14} /> Unduh</button>
                 </div>
                 <div className="flex items-center justify-between p-4 border border-border rounded-xl">
                   <div className="flex items-center gap-3 font-medium text-text-main"><FileText size={20} color="#f97316" /> Invoice Pembelian.pdf</div>
-                  <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all text-xs px-3 py-1.5" onClick={() => showNotification('Mengunduh Invoice Pembelian.pdf...')}><Download size={14} /> Unduh</button>
+                  <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all text-xs px-3 py-1.5" onClick={() => handleDownload(asset.invoice, 'Invoice Pembelian')}><Download size={14} /> Unduh</button>
                 </div>
               </div>
             </div>
@@ -363,7 +373,7 @@ const AssetDetail = () => {
               />
               <div className="text-lg font-black tracking-tight text-slate-900 mt-2">{asset.id}</div>
               <div className="text-sm font-bold text-slate-700 mt-0.5">{asset.name}</div>
-              <div className="text-xs text-slate-500 mt-0.5">Ruangan: {asset.room}</div>
+              <div className="text-xs text-slate-500 mt-0.5">Ruangan: {asset.room?.name || asset.room || '-'}</div>
             </div>
 
             <div className="flex gap-2 w-full">

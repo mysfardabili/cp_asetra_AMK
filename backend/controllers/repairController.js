@@ -1,5 +1,6 @@
 import Repair from '../models/Repair.js';
 import Asset from '../models/Asset.js';
+import Room from '../models/Room.js';
 import Notification from '../models/Notification.js';
 import { logActivity } from '../middleware/auditLogger.js';
 import { uploadToCloudinary } from '../services/cloudinaryService.js';
@@ -10,7 +11,12 @@ import { uploadToCloudinary } from '../services/cloudinaryService.js';
 export const getRepairs = async (req, res) => {
   try {
     const repairs = await Repair.findAll({
-      include: [{ model: Asset, as: 'asset', attributes: ['name', 'room', 'img'] }],
+      include: [{ 
+        model: Asset, 
+        as: 'asset', 
+        attributes: ['name', 'roomId', 'img'],
+        include: [{ model: Room, as: 'room', attributes: ['name'] }]
+      }],
       order: [['createdAt', 'DESC']],
     });
     res.json(repairs);
