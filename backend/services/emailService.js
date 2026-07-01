@@ -1,17 +1,6 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
-/**
- * Mengirim email notifikasi sistem.
- * Modul ini menggunakan mock logger jika kredensial SMTP tidak diset di .env.
- * Untuk produksi, cukup set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM.
- * 
- * @param {Object} options - Opsi pengiriman email
- * @param {string} options.to - Email tujuan
- * @param {string} options.subject - Subjek email
- * @param {string} options.text - Isi pesan text biasa
- * @param {string} [options.html] - Isi pesan format HTML
- */
 export const sendEmail = async ({ to, subject, text, html }) => {
   const smtpConfigured = 
     process.env.SMTP_HOST && 
@@ -20,9 +9,7 @@ export const sendEmail = async ({ to, subject, text, html }) => {
 
   if (smtpConfigured) {
     try {
-      // Dynamic import nodemailer so it is only required if configured
-      const nodemailer = await import('nodemailer');
-      
+      const { default: nodemailer } = await import('nodemailer');
       const transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
         port: parseInt(process.env.SMTP_PORT) || 588,
