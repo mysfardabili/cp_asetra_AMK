@@ -110,9 +110,11 @@ const Repairs = () => {
                     <td className="px-6 py-4 text-sm border-b border-border text-text-main align-middle">{rep.description}</td>
                     <td className="px-6 py-4 text-sm border-b border-border text-text-main align-middle">
                       <span className={`px-3 py-1 rounded-[2rem] text-xs font-semibold inline-block ${
-                        rep.status === 'Pending' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
+                        rep.priority === 'tinggi' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' :
+                        rep.priority === 'sedang' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' :
+                        'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
                       }`}>
-                        {rep.status === 'Pending' ? 'Tinggi' : 'Sedang'}
+                        {rep.priority ? (rep.priority.charAt(0).toUpperCase() + rep.priority.slice(1)) : '-'}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm border-b border-border text-text-main align-middle">
