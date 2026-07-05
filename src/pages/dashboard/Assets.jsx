@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Plus, Search, Edit2, Trash2, QrCode, Eye, Loader2 } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, QrCode, Eye, Loader2, MoreVertical } from 'lucide-react';
 import { api } from '../../services/api';
 import Toast from '../../components/Toast';
 import Pagination from '../../components/Pagination';
@@ -20,8 +20,19 @@ const Assets = () => {
   const [toastMsg, setToastMsg] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [qrModalAsset, setQrModalAsset] = useState(null);
+  const [openDropdownId, setOpenDropdownId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (!e.target.closest('.action-dropdown')) {
+        setOpenDropdownId(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   if (querySearch !== prevQuerySearch) {
     setSearchTerm(querySearch);
@@ -180,10 +191,32 @@ const Assets = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm border-b border-border text-text-main align-middle">
-                      <Link to={`/dashboard/assets/detail/${asset.id}`} className="p-[0.4rem] rounded-custom-md text-text-muted transition-all inline-flex mr-2 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-primary" title="Detail" aria-label={`Lihat detail aset ${asset.name}`}><Eye size={16} /></Link>
-                      <Link to={`/dashboard/assets/edit/${asset.id}`} className="p-[0.4rem] rounded-custom-md text-text-muted transition-all inline-flex mr-2 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-primary" title="Edit" aria-label={`Edit aset ${asset.name}`}><Edit2 size={16} /></Link>
-                      <button className="p-[0.4rem] rounded-custom-md text-text-muted transition-all inline-flex mr-2 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-primary" title="Cetak QR" aria-label={`Cetak QR code aset ${asset.name}`} onClick={() => handlePrintQR(asset)}><QrCode size={16} /></button>
-                      <button className="p-[0.4rem] rounded-custom-md text-text-muted transition-all inline-flex mr-2 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-primary" title="Hapus" aria-label={`Hapus aset ${asset.name}`} onClick={() => handleDelete(asset)}><Trash2 size={16} className="text-red-500" /></button>
+                      <div className="relative action-dropdown inline-block">
+                        <button 
+                          onClick={() => setOpenDropdownId(openDropdownId === asset.id ? null : asset.id)}
+                          className={`p-1.5 rounded-md transition-colors ${openDropdownId === asset.id ? 'text-orange-500 bg-orange-50 dark:bg-orange-900/30' : 'text-slate-400 hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/30 dark:hover:text-orange-400'}`}
+                          title="Aksi"
+                        >
+                          <MoreVertical size={18} />
+                        </button>
+                        
+                        {openDropdownId === asset.id && (
+                          <div className="absolute right-4 top-1/2 -translate-y-1/2 bg-white dark:bg-slate-800 rounded-lg shadow-[0_5px_15px_rgba(0,0,0,0.1)] dark:shadow-[0_5px_15px_rgba(0,0,0,0.3)] border border-gray-100 dark:border-gray-700 w-36 z-50 overflow-hidden flex flex-col py-1">
+                            <Link to={`/dashboard/assets/detail/${asset.id}`} className="px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 flex items-center gap-2.5 transition-colors no-underline">
+                              <Eye size={16} className="text-blue-500" /> Detail
+                            </Link>
+                            <Link to={`/dashboard/assets/edit/${asset.id}`} className="px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 flex items-center gap-2.5 transition-colors no-underline">
+                              <Edit2 size={16} className="text-green-500" /> Edit
+                            </Link>
+                            <button onClick={() => { setQrModalAsset(asset); setOpenDropdownId(null); }} className="px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 flex items-center gap-2.5 transition-colors w-full text-left border-none bg-transparent cursor-pointer">
+                              <QrCode size={16} className="text-purple-500" /> Cetak QR
+                            </button>
+                            <button onClick={() => { handleDelete(asset); setOpenDropdownId(null); }} className="px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center gap-2.5 transition-colors w-full text-left font-medium border-none bg-transparent cursor-pointer">
+                              <Trash2 size={16} /> Hapus
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
