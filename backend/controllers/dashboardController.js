@@ -136,6 +136,7 @@ export const getDashboardSummary = async (req, res) => {
       ].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5),
     });
   } catch (error) {
+    console.error('Dashboard Error:', error);
     res.status(500).json({ message: 'Gagal merangkum data dashboard', error: error.message });
   }
 };

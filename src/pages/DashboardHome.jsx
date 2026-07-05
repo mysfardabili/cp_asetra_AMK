@@ -158,49 +158,88 @@ const DashboardHome = () => {
 
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
-        <div className="bg-surface rounded-custom-lg p-6 border border-border shadow-custom-sm">
-          <div className="text-lg font-semibold text-text-main mb-6 flex justify-between items-center">
+        <div className="bg-surface rounded-custom-lg p-6 border border-border shadow-custom-sm flex flex-col h-full">
+          <div className="text-lg font-semibold text-text-main mb-6">
             <span>Kondisi Aset Saat Ini</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', padding: '1rem 0' }}>
-            <div style={{ width: '130px', height: '130px', position: 'relative' }}>
-              <svg viewBox="0 0 36 36" style={{ width: '100%', height: '100%' }}>
-                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#fee2e2" strokeWidth="3" />
-                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f59e0b" strokeWidth="3" strokeDasharray={`${perbaikanPct}, 100`} />
-                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#10b981" strokeWidth="3" strokeDasharray={`${baikPct}, 100`} strokeDashoffset={`${-perbaikanPct}`} />
-              </svg>
-              <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center' }}>
-                <span className="text-lg font-bold text-text-main">{condTotal}</span>
-                <span className="text-[0.7rem] text-text-muted block">Total</span>
+          
+          <div className="flex-1 grid grid-cols-1 md:grid-cols-5 gap-6 items-center py-2">
+            {/* Donut Chart (2/5 cols) */}
+            <div className="md:col-span-2 flex justify-center">
+              <div style={{ width: '170px', height: '170px', position: 'relative' }} className="shrink-0">
+                <svg viewBox="0 0 36 36" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
+                  {/* Lingkaran Background / Abu-abu */}
+                  <circle cx="18" cy="18" r="15.9155" fill="none" stroke="var(--border)" strokeWidth="3.5" />
+                  
+                  {/* Segment 1: Baik (Green) */}
+                  <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#10b981" strokeWidth="3.5" 
+                    strokeDasharray={`${baikPct} 100`} 
+                    strokeDashoffset="0" 
+                  />
+                  
+                  {/* Segment 2: Perbaikan (Amber/Orange) */}
+                  <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#f59e0b" strokeWidth="3.5" 
+                    strokeDasharray={`${perbaikanPct} 100`} 
+                    strokeDashoffset={`${-baikPct}`} 
+                  />
+                  
+                  {/* Segment 3: Rusak (Rose/Red) */}
+                  <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#ef4444" strokeWidth="3.5" 
+                    strokeDasharray={`${rusakPct} 100`} 
+                    strokeDashoffset={`${-(baikPct + perbaikanPct)}`} 
+                  />
+                </svg>
+                <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center' }}>
+                  <span className="text-3xl font-extrabold text-text-main block leading-tight">{condTotal}</span>
+                  <span className="text-xs text-text-muted font-medium uppercase tracking-wider">Total Aset</span>
+                </div>
               </div>
             </div>
             
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                  <span className="text-[0.85rem] text-text-muted font-medium"><span style={{ color: '#10b981' }}>●</span> Baik ({baikPct}%)</span>
-                  <span className="text-[0.85rem] text-text-main font-semibold">{cond.baik}</span>
+            {/* Info Cards (3/5 cols) */}
+            <div className="md:col-span-3 flex flex-col gap-3 w-full">
+              {/* Card 1: Baik */}
+              <div className="bg-emerald-50/40 dark:bg-emerald-950/10 border border-emerald-100/70 dark:border-emerald-900/30 rounded-xl p-3 flex items-center justify-between shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></div>
+                  <div>
+                    <span className="text-xs text-text-muted font-medium block">Kondisi Baik</span>
+                    <span className="text-sm font-bold text-text-main">{baikPct}% dari total</span>
+                  </div>
                 </div>
-                <div className="w-full h-[6px] bg-gray-200 dark:bg-gray-700 rounded-[4px]">
-                  <div style={{ width: `${baikPct}%`, height: '100%', background: '#10b981', borderRadius: '4px' }}></div>
-                </div>
-              </div>
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                  <span className="text-[0.85rem] text-text-muted font-medium"><span style={{ color: '#f59e0b' }}>●</span> Perbaikan ({perbaikanPct}%)</span>
-                  <span className="text-[0.85rem] text-text-main font-semibold">{cond.perbaikan}</span>
-                </div>
-                <div className="w-full h-[6px] bg-gray-200 dark:bg-gray-700 rounded-[4px]">
-                  <div style={{ width: `${perbaikanPct}%`, height: '100%', background: '#f59e0b', borderRadius: '4px' }}></div>
+                <div className="text-right">
+                  <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 block">{cond.baik}</span>
+                  <span className="text-[10px] text-text-muted font-medium block">Unit</span>
                 </div>
               </div>
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                  <span className="text-[0.85rem] text-text-muted font-medium"><span style={{ color: '#ef4444' }}>●</span> Rusak ({rusakPct}%)</span>
-                  <span className="text-[0.85rem] text-text-main font-semibold">{cond.rusak}</span>
+              
+              {/* Card 2: Perbaikan */}
+              <div className="bg-amber-50/40 dark:bg-amber-950/10 border border-amber-100/70 dark:border-amber-900/30 rounded-xl p-3 flex items-center justify-between shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="w-3.5 h-3.5 rounded-full bg-amber-500 shrink-0"></div>
+                  <div>
+                    <span className="text-xs text-text-muted font-medium block">Dalam Perbaikan</span>
+                    <span className="text-sm font-bold text-text-main">{perbaikanPct}% dari total</span>
+                  </div>
                 </div>
-                <div className="w-full h-[6px] bg-gray-200 dark:bg-gray-700 rounded-[4px]">
-                  <div style={{ width: `${rusakPct}%`, height: '100%', background: '#ef4444', borderRadius: '4px' }}></div>
+                <div className="text-right">
+                  <span className="text-xl font-extrabold text-amber-600 dark:text-amber-400 block">{cond.perbaikan}</span>
+                  <span className="text-[10px] text-text-muted font-medium block">Unit</span>
+                </div>
+              </div>
+
+              {/* Card 3: Rusak */}
+              <div className="bg-rose-50/40 dark:bg-rose-950/10 border border-rose-100/70 dark:border-rose-900/30 rounded-xl p-3 flex items-center justify-between shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></div>
+                  <div>
+                    <span className="text-xs text-text-muted font-medium block">Kondisi Rusak</span>
+                    <span className="text-sm font-bold text-text-main">{rusakPct}% dari total</span>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className="text-xl font-extrabold text-rose-600 dark:text-rose-400 block">{cond.rusak}</span>
+                  <span className="text-[10px] text-text-muted font-medium block">Unit</span>
                 </div>
               </div>
             </div>
