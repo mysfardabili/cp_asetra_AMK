@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { User, LogOut, Edit2, Save, Camera, Phone, Mail, FileText, ArrowLeft, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
 import Toast from '../../components/Toast';
+import { getImageUrl } from '../../utils/imageHelper';
 
 const TechnicianProfile = () => {
   const navigate = useNavigate();
@@ -134,7 +135,7 @@ const TechnicianProfile = () => {
             <div className="w-[100px] h-[100px] bg-orange-50/50 rounded-full flex items-center justify-center border-4 border-white shadow-[0_8px_30px_rgba(249,115,22,0.12)] overflow-hidden">
               {techUser.profilePicture ? (
                 <img 
-                  src={`http://localhost:5000${techUser.profilePicture}`} 
+                  src={getImageUrl(techUser.profilePicture)} 
                   alt="Avatar" 
                   className="w-full h-full object-cover" 
                 />
@@ -209,7 +210,7 @@ const TechnicianProfile = () => {
               {previewUrl ? (
                 <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
               ) : techUser.profilePicture ? (
-                <img src={`http://localhost:5000${techUser.profilePicture}`} alt="Avatar" className="w-full h-full object-cover" />
+                <img src={getImageUrl(techUser.profilePicture)} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
                 <User size={48} className="text-orange-500" />
               )}

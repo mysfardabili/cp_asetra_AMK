@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Save, User, Shield, BellRing, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
 import Toast from '../../components/Toast';
+import { getImageUrl } from '../../utils/imageHelper';
 
 const Settings = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -201,7 +202,7 @@ const Settings = () => {
                 <div className="flex items-center gap-8 mb-8">
                   <div className="w-20 h-20 rounded-full bg-orange-500 text-white flex items-center justify-center text-[2.2rem] font-bold overflow-hidden shrink-0">
                     {adminUser.profilePicture ? (
-                      <img src={`http://localhost:5000${adminUser.profilePicture}`} alt="Foto Profil" className="w-full h-full object-cover" />
+                      <img src={getImageUrl(adminUser.profilePicture)} alt="Foto Profil" className="w-full h-full object-cover" />
                     ) : getInitials(adminUser.name)}
                   </div>
                   <div className="relative">

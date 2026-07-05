@@ -25,6 +25,7 @@ import roomRoutes from './routes/rooms.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const distDir = path.join(__dirname, '../dist');
 
 const app = express();
 
@@ -72,9 +73,21 @@ app.use('/api/users', userRoutes);
 app.use('/api/rooms', roomRoutes);
 
 // Health check
-app.get('/', (req, res) => {
+app.get('/api', (req, res) => {
   res.json({ message: 'ASETRA API Service is running!', env: process.env.NODE_ENV || 'development' });
 });
+
+// Serve static frontend build files in production
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.json({ message: 'ASETRA API Service is running! (Frontend build folder dist not found)', env: process.env.NODE_ENV || 'development' });
+  });
+}
 
 // ============================================
 // Database Sync & Server Launch

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LayoutDashboard, Package, ClipboardList, PenTool, RefreshCw, LogOut, Search, Bell, Settings, Menu, Moon, Sun, DoorOpen, Inbox, Wrench, Activity, ArrowRightLeft } from 'lucide-react';
 import { api } from '../services/api';
+import { getImageUrl } from '../utils/imageHelper';
 
 const DashboardLayout = () => {
   const location = useLocation();
@@ -199,7 +200,7 @@ const DashboardLayout = () => {
             >
               {currentUser.profilePicture ? (
                 <img
-                  src={`http://localhost:5000${currentUser.profilePicture}`}
+                  src={getImageUrl(currentUser.profilePicture)}
                   alt="Foto Profil"
                   className="w-full h-full object-cover"
                 />

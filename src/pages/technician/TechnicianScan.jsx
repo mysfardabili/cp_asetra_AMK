@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Search, MapPin, CheckCircle2, RotateCcw, Loader2, QrCode, X, Wrench, Image as ImageIcon, Zap, ZapOff, BookOpen, ExternalLink } from 'lucide-react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { api } from '../../services/api';
+import { getImageUrl } from '../../utils/imageHelper';
 
 const extractAssetId = (text) => {
   const trimmed = text.trim();
@@ -363,9 +364,7 @@ const TechnicianScan = () => {
           {/* RESULT */}
           {scanState === 'result' && scannedAsset && (() => {
             const asset = scannedAsset;
-            const imgSrc = asset.img
-              ? (asset.img.startsWith('http') ? asset.img : `http://localhost:5000${asset.img.startsWith('/') ? '' : '/'}${asset.img}`)
-              : null;
+            const imgSrc = asset.img ? getImageUrl(asset.img) : null;
             const condColor = asset.condition === 'Baik' ? { bg: '#dcfce7', text: '#166534' } : asset.condition === 'Rusak' ? { bg: '#fee2e2', text: '#991b1b' } : { bg: '#ffedd5', text: '#c2410c' };
             const statusColor = asset.status === 'Tersedia' ? { bg: '#dbeafe', text: '#1e40af' } : { bg: '#fef3c7', text: '#92400e' };
             const formatDate = (d) => d ? new Date(d).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-';
@@ -476,7 +475,7 @@ const TechnicianScan = () => {
                 <div style={{ background: 'white', borderRadius: '20px', padding: '1.25rem', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '1rem', border: '1px solid #f1f5f9' }}>
                   <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.75rem', fontWeight: '800', color: '#94a3b8', letterSpacing: '0.5px' }}>GUIDEBOOK / MANUAL</p>
                   <a
-                    href={asset.manualBook.startsWith('http') ? asset.manualBook : `http://localhost:5000${asset.manualBook.startsWith('/') ? '' : '/'}${asset.manualBook}`}
+                    href={getImageUrl(asset.manualBook)}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '1rem', background: '#eff6ff', borderRadius: '14px', textDecoration: 'none', border: '1px solid #bfdbfe', transition: 'background 0.2s' }}
