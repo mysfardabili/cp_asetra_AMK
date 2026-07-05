@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 
 // validateEnv sudah dipanggil di server.js sebelum ini
 // Database and models
-import { sequelize, seedDatabase } from './models/index.js';
+import { sequelize, seedDatabase, User, Room, Asset, Repair, Calibration, Mutation, Request, Notification, AuditLog } from './models/index.js';
 
 // Rate limiter
 import { globalRateLimiter } from './middleware/rateLimiter.js';
@@ -115,7 +115,17 @@ const startServer = async () => {
     await sequelize.authenticate();
     console.log('Koneksi database berhasil.');
 
-    await sequelize.sync({ alter: true });
+    // Sync tabel secara BERURUTAN: parent dulu, baru child (foreign key)
+    // Urutan ini WAJIB agar foreign key constraint tidak gagal saat pertama deploy
+    await User.sync({ alter: true });
+    await Room.sync({ alter: true });       // ← harus sebelum Asset (roomId FK)
+    await Asset.sync({ alter: true });      // ← butuh Room
+    await Repair.sync({ alter: true });     // ← butuh Asset
+    await Calibration.sync({ alter: true }); // ← butuh Asset
+    await Mutation.sync({ alter: true });   // ← butuh Asset
+    await Request.sync({ alter: true });
+    await Notification.sync({ alter: true });
+    await AuditLog.sync({ alter: true });   // ← butuh User
     console.log('Skema database tersinkronisasi.');
 
     await seedDatabase();
