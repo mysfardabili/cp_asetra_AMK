@@ -475,10 +475,22 @@ const TechnicianScan = () => {
                 <div style={{ background: 'white', borderRadius: '20px', padding: '1.25rem', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '1rem', border: '1px solid #f1f5f9' }}>
                   <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.75rem', fontWeight: '800', color: '#94a3b8', letterSpacing: '0.5px' }}>GUIDEBOOK / MANUAL</p>
                   <a
+                    onClick={async (e) => {
+                      e.preventDefault();
+                      try {
+                        const url = getImageUrl(asset.manualBook);
+                        const resp = await fetch(url);
+                        const blob = await resp.blob();
+                        const ext = url.split('.').pop().split('?')[0];
+                        const el = document.createElement('a');
+                        el.href = URL.createObjectURL(blob);
+                        el.download = `manual_book.${ext}`;
+                        el.click();
+                        URL.revokeObjectURL(el.href);
+                      } catch {}
+                    }}
                     href={getImageUrl(asset.manualBook)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '1rem', background: '#eff6ff', borderRadius: '14px', textDecoration: 'none', border: '1px solid #bfdbfe', transition: 'background 0.2s' }}
+                    style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', padding: '1rem', background: '#eff6ff', borderRadius: '14px', textDecoration: 'none', border: '1px solid #bfdbfe', transition: 'background 0.2s' }}
                   >
                     <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#3b82f6', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <BookOpen size={22} color="white" />

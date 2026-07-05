@@ -262,11 +262,12 @@ const TechnicianProfile = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-[0.85rem] font-extrabold text-slate-600 dark:text-slate-400">Nomor Telepon</label>
               <input 
-                type="text" 
+                type="tel" 
                 name="phone"
                 defaultValue={techUser.phone}
                 placeholder="Contoh: 081234567890"
                 className="form-input"
+                onChange={(e) => { e.target.value = e.target.value.replace(/\D/g, ''); }}
               />
             </div>
           </div>

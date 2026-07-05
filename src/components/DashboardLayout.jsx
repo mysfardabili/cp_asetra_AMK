@@ -194,7 +194,7 @@ const DashboardLayout = () => {
             <Settings
               size={22}
               className="text-orange-500 dark:text-blue-400 cursor-pointer hover:opacity-70 transition-opacity"
-              onClick={() => navigate('/dashboard/settings?tab=preferences')}
+              onClick={() => navigate('/dashboard/settings')}
             />
             <div
               onClick={() => navigate('/dashboard/settings?tab=profile')}

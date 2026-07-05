@@ -30,7 +30,7 @@ export const getCalibrations = async (req, res) => {
 // @access  Private
 export const createCalibration = async (req, res) => {
   try {
-    const { assetId, nextCalibrationDate, vendor, notes } = req.body;
+    const { assetId, calibrationDate, nextCalibrationDate, vendor, status, notes } = req.body;
 
     const asset = await Asset.findByPk(assetId);
     if (!asset) {
@@ -53,9 +53,10 @@ export const createCalibration = async (req, res) => {
     const newCalibration = await Calibration.create({
       id,
       assetId,
+      calibrationDate: calibrationDate || null,
       nextCalibrationDate,
       vendor,
-      status: 'Menunggu',
+      status: status || 'Menunggu',
       notes,
     });
 
@@ -124,7 +125,9 @@ export const updateCalibration = async (req, res) => {
     if (req.file) {
       const uploaded = await uploadToCloudinary(
         req.file.buffer,
-        'asetra/calibrations'
+        'asetra/calibrations',
+        {},
+        req.file.originalname
       );
       calibration.certificateUrl = uploaded.url;
     }

@@ -20,7 +20,9 @@ export const updateUserProfile = async (req, res) => {
     if (req.file) {
       const uploaded = await uploadToCloudinary(
         req.file.buffer,
-        'asetra/profiles'
+        'asetra/profiles',
+        {},
+        req.file.originalname
       );
       user.profilePicture = uploaded.url;
     }

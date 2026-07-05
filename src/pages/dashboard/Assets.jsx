@@ -22,7 +22,7 @@ const Assets = () => {
   const [qrModalAsset, setQrModalAsset] = useState(null);
   const [openDropdownId, setOpenDropdownId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 15;
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -132,7 +132,7 @@ const Assets = () => {
         </div>
       </div>
 
-      <div className="bg-surface rounded-xl shadow-custom-sm border border-border overflow-hidden flex flex-col">
+      <div className="bg-surface rounded-xl shadow-custom-sm border border-border overflow-hidden flex flex-col flex-1 min-h-0">
         <div className="px-4 md:px-6 py-4 flex flex-col md:flex-row justify-between gap-3 border-b border-border bg-gray-50 dark:bg-gray-800/50">
           <div className="relative w-full">
             <Search size={16} className="absolute left-[10px] top-[10px] text-text-muted" />
@@ -146,7 +146,7 @@ const Assets = () => {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-auto flex-1 min-h-0">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-4 text-text-muted">
               <Loader2 size={36} className="animate-spin text-orange-500" />
@@ -156,14 +156,14 @@ const Assets = () => {
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border">ID Aset</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border">Nama Aset</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border">Lokasi</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border">No. Seri</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border">Harga</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border">Status</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border">Kondisi</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border">Aksi</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">ID Aset</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Nama Aset</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Lokasi</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">No. Seri</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Harga</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Status</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Kondisi</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Aksi</th>
                 </tr>
               </thead>
               <tbody>
@@ -231,15 +231,16 @@ const Assets = () => {
               <p>Maaf, kami tidak dapat menemukan aset dengan kata kunci "{searchTerm}".</p>
             </div>
           )}
-          {!isLoading && assets.length > 0 && (
-            <Pagination
-              totalItems={totalItems}
-              itemsPerPage={itemsPerPage}
-              currentPage={currentPage}
-              onPageChange={setCurrentPage}
-            />
-          )}
         </div>
+
+        {!isLoading && assets.length > 0 && (
+          <Pagination
+            totalItems={totalItems}
+            itemsPerPage={itemsPerPage}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+          />
+        )}
       </div>
 
       {qrModalAsset && (

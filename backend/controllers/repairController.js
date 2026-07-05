@@ -55,7 +55,9 @@ export const createRepair = async (req, res) => {
     if (req.file) {
       const uploaded = await uploadToCloudinary(
         req.file.buffer,
-        'asetra/repairs'
+        'asetra/repairs',
+        {},
+        req.file.originalname
       );
       photo = uploaded.url;
     }
@@ -134,7 +136,9 @@ export const updateRepair = async (req, res) => {
     if (req.file) {
       const uploaded = await uploadToCloudinary(
         req.file.buffer,
-        'asetra/repairs'
+        'asetra/repairs',
+        {},
+        req.file.originalname
       );
       repair.photo = uploaded.url;
     }
@@ -208,7 +212,9 @@ export const updateRepairStatus = async (req, res) => {
     if (req.file) {
       const uploaded = await uploadToCloudinary(
         req.file.buffer,
-        'asetra/repairs'
+        'asetra/repairs',
+        {},
+        req.file.originalname
       );
       repair.photo = uploaded.url;
     }

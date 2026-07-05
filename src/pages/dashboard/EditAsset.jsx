@@ -207,9 +207,20 @@ const EditAsset = () => {
             </div>
           </div>
 
+          <div className="flex flex-col md:flex-row gap-6 mb-6">
+            <div className="flex flex-col gap-2 flex-1">
+              <label className="text-sm font-semibold text-text-main">Foto Aset</label>
+              <input type="file" name="image" accept="image/*" className="file:mr-4 file:py-2 file:px-4 file:rounded-custom-md file:border-0 file:text-sm file:font-semibold file:bg-orange-50 dark:file:bg-orange-900/30 file:text-orange-700 dark:file:text-orange-400 hover:file:bg-orange-100 dark:hover:file:bg-orange-900/50 w-full px-4 py-[0.6rem] border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm bg-surface text-text-main transition-all file:cursor-pointer cursor-pointer" />
+            </div>
+            <div className="flex flex-col gap-2 flex-1">
+              <label className="text-sm font-semibold text-text-main">Buku Manual (PDF)</label>
+              <input type="file" name="document" accept=".pdf,image/*" className="file:mr-4 file:py-2 file:px-4 file:rounded-custom-md file:border-0 file:text-sm file:font-semibold file:bg-orange-50 dark:file:bg-orange-900/30 file:text-orange-700 dark:file:text-orange-400 hover:file:bg-orange-100 dark:hover:file:bg-orange-900/50 w-full px-4 py-[0.6rem] border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm bg-surface text-text-main transition-all file:cursor-pointer cursor-pointer" />
+            </div>
+          </div>
+
           <div className="flex flex-col gap-2 flex-1 mb-6">
-            <label className="text-sm font-semibold text-text-main">Foto Aset</label>
-            <input type="file" name="image" accept="image/*" className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" style={{ padding: '0.5rem' }}/>
+            <label className="text-sm font-semibold text-text-main">Upload Invoice (Opsional)</label>
+            <input type="file" name="invoice" accept=".pdf,image/*" className="file:mr-4 file:py-2 file:px-4 file:rounded-custom-md file:border-0 file:text-sm file:font-semibold file:bg-orange-50 dark:file:bg-orange-900/30 file:text-orange-700 dark:file:text-orange-400 hover:file:bg-orange-100 dark:hover:file:bg-orange-900/50 w-full px-4 py-[0.6rem] border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm bg-surface text-text-main transition-all file:cursor-pointer cursor-pointer" />
           </div>
 
           <div className="flex flex-col gap-2 flex-1 mb-6">

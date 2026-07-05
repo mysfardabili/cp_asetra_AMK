@@ -1,6 +1,7 @@
 import { v2 as cloudinary } from 'cloudinary';
 import dotenv from 'dotenv';
 import fs from 'fs';
+import path from 'path';
 dotenv.config();
 
 // Konfigurasi Cloudinary dari environment variables
@@ -14,14 +15,22 @@ cloudinary.config({
  * Upload file buffer ke Cloudinary (legacy — digunakan hanya jika memBuffer tersedia)
  * @param {Buffer} fileBuffer - Buffer file dari multer memoryStorage
  * @param {string} folder - Folder tujuan di Cloudinary
+ * @param {Object} options - Opsi tambahan Cloudinary
+ * @param {string} originalName - Nama file asli untuk deteksi tipe (opsional)
  */
-export const uploadToCloudinary = (fileBuffer, folder, options = {}) => {
+export const uploadToCloudinary = (fileBuffer, folder, options = {}, originalName = '') => {
   return new Promise((resolve, reject) => {
     if (!process.env.CLOUDINARY_API_KEY || process.env.CLOUDINARY_API_KEY === 'demo') {
       return resolve({ url: 'https://res.cloudinary.com/demo/image/upload/v1312461204/sample.jpg', publicId: 'dummy_public_id' });
     }
+    let resourceType = 'auto';
+    if (originalName) {
+      const ext = path.extname(originalName).toLowerCase();
+      const imageExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+      resourceType = imageExtensions.includes(ext) ? 'image' : 'raw';
+    }
     const uploadStream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: 'auto', ...options },
+      { folder, resource_type: resourceType, ...options },
       (error, result) => {
         if (error) {
           console.error('[Cloudinary] Upload error:', error.message);
@@ -47,9 +56,13 @@ export const uploadFileToCloudinary = (filePath, folder, options = {}) => {
       return resolve({ url: 'https://res.cloudinary.com/demo/image/upload/v1312461204/sample.jpg', publicId: 'dummy_public_id' });
     }
 
+    const imageExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+    const ext = path.extname(filePath).toLowerCase();
+    const resourceType = imageExtensions.includes(ext) ? 'image' : 'raw';
+
     const readStream = fs.createReadStream(filePath);
     const uploadStream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: 'auto', ...options },
+      { folder, resource_type: resourceType, ...options },
       (error, result) => {
         // Selalu hapus file tmp setelah proses selesai (sukses atau gagal)
         try { fs.unlinkSync(filePath); } catch (_) {}

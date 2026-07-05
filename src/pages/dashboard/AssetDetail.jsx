@@ -24,13 +24,24 @@ const AssetDetail = () => {
     setShowToast(true);
   };
 
-  const handleDownload = (url, type) => {
+  const handleDownload = async (url, type) => {
     if (!url) {
       showNotification(`File ${type} tidak tersedia untuk aset ini.`);
       return;
     }
-    showNotification(`Membuka file ${type}...`);
-    window.open(url, '_blank');
+    showNotification(`Mengunduh file ${type}...`);
+    try {
+      const resp = await fetch(url);
+      const blob = await resp.blob();
+      const ext = url.split('.').pop().split('?')[0];
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${type}.${ext}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch {
+      showNotification('Gagal mengunduh file. Silakan coba lagi.');
+    }
   };
 
   const handlePrint = () => {
