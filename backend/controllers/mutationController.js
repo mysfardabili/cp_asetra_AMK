@@ -1,5 +1,6 @@
 import Mutation from '../models/Mutation.js';
 import Asset from '../models/Asset.js';
+import Room from '../models/Room.js';
 import { logActivity } from '../middleware/auditLogger.js';
 
 // @desc    Get all mutations
@@ -24,7 +25,9 @@ export const createMutation = async (req, res) => {
   try {
     const { assetId, targetLocation, notes, requesterName } = req.body;
 
-    const asset = await Asset.findByPk(assetId);
+    const asset = await Asset.findByPk(assetId, {
+      include: [{ model: Room, as: 'room' }]
+    });
     if (!asset) {
       return res.status(404).json({ message: 'Aset tidak ditemukan' });
     }
@@ -33,6 +36,12 @@ export const createMutation = async (req, res) => {
       return res.status(400).json({ 
         message: `Aset tidak dapat dimutasi karena sedang dalam kondisi ${asset.condition.toLowerCase()}.` 
       });
+    }
+
+    // Find the target room name (since targetLocation sent by frontend is UUID)
+    const targetRoom = await Room.findByPk(targetLocation);
+    if (!targetRoom) {
+      return res.status(404).json({ message: 'Ruangan tujuan tidak ditemukan' });
     }
 
     // Generate MUT-001...
@@ -48,20 +57,11 @@ export const createMutation = async (req, res) => {
     }
     const id = `MUT-${String(nextNum).padStart(3, '0')}`;
 
-    // Map target room from select value if needed
-    const roomMap = {
-      'igd': 'IGD Bed 3',
-      'radiologi': 'Ruang Radiologi 1',
-      'operasi': 'Ruang Operasi 1',
-      'rawat-inap': 'Kamar Mawar 101',
-    };
-    const formattedTarget = roomMap[targetLocation] || targetLocation;
-
     const newMutation = await Mutation.create({
       id,
       assetId,
-      sourceLocation: asset.room,
-      targetLocation: formattedTarget,
+      sourceLocation: asset.room?.name || 'Gudang Alat',
+      targetLocation: targetRoom.name,
       requesterName: requesterName || req.user.name,
       notes,
       status: 'Pending',
@@ -102,17 +102,21 @@ export const updateMutationStatus = async (req, res) => {
     if (status === 'Approved') {
       const asset = await Asset.findByPk(mutation.assetId);
       if (asset) {
-        const oldAssetValues = { ...asset.dataValues };
-        asset.room = mutation.targetLocation;
-        await asset.save();
+        // Find the room UUID using the room name from the mutation
+        const targetRoom = await Room.findOne({ where: { name: mutation.targetLocation } });
+        if (targetRoom) {
+          const oldAssetValues = { ...asset.dataValues };
+          asset.roomId = targetRoom.id;
+          await asset.save();
 
-        await logActivity(req, {
-          action: 'UPDATE',
-          entityName: 'Asset',
-          entityId: asset.id,
-          oldValues: oldAssetValues,
-          newValues: asset
-        });
+          await logActivity(req, {
+            action: 'UPDATE',
+            entityName: 'Asset',
+            entityId: asset.id,
+            oldValues: oldAssetValues,
+            newValues: asset
+          });
+        }
       }
     }
 

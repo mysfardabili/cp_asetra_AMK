@@ -186,7 +186,7 @@ const TechnicianDashboard = () => {
                     {cal.asset?.room && (
                       <div className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 mt-1">
                         <MapPin size={14} />
-                        <span>{cal.asset.room}</span>
+                        <span>{cal.asset.room?.name || cal.asset.room}</span>
                       </div>
                     )}
                   </div>

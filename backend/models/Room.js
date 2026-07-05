@@ -3,7 +3,8 @@ import sequelize from '../config/database.js';
 
 const Room = sequelize.define('Room', {
   id: {
-    type: DataTypes.STRING,
+    type: DataTypes.UUID,
+    defaultValue: DataTypes.UUIDV4,
     primaryKey: true,
   },
   name: {
@@ -16,10 +17,10 @@ const Room = sequelize.define('Room', {
   },
   building: {
     type: DataTypes.STRING,
-    allowNull: true,
+    allowNull: false,
   },
   status: {
-    type: DataTypes.ENUM('Aktif', 'Renovasi', 'Ditutup'),
+    type: DataTypes.ENUM('Aktif', 'Nonaktif'),
     defaultValue: 'Aktif',
   },
 }, {

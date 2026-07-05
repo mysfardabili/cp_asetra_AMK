@@ -1,5 +1,6 @@
 import Calibration from '../models/Calibration.js';
 import Asset from '../models/Asset.js';
+import Room from '../models/Room.js';
 import { Op } from 'sequelize';
 import { logActivity } from '../middleware/auditLogger.js';
 import { uploadToCloudinary } from '../services/cloudinaryService.js';
@@ -10,7 +11,12 @@ import { uploadToCloudinary } from '../services/cloudinaryService.js';
 export const getCalibrations = async (req, res) => {
   try {
     const calibrations = await Calibration.findAll({
-      include: [{ model: Asset, as: 'asset', attributes: ['name', 'room'] }],
+      include: [{ 
+        model: Asset, 
+        as: 'asset', 
+        attributes: ['name', 'roomId'],
+        include: [{ model: Room, as: 'room', attributes: ['name'] }]
+      }],
       order: [['nextCalibrationDate', 'ASC']],
     });
     res.json(calibrations);
@@ -72,7 +78,12 @@ export const createCalibration = async (req, res) => {
 export const getCalibration = async (req, res) => {
   try {
     const calibration = await Calibration.findByPk(req.params.id, {
-      include: [{ model: Asset, as: 'asset', attributes: ['name', 'room'] }],
+      include: [{ 
+        model: Asset, 
+        as: 'asset', 
+        attributes: ['name', 'roomId'],
+        include: [{ model: Room, as: 'room', attributes: ['name'] }]
+      }],
     });
     if (!calibration) {
       return res.status(404).json({ message: 'Data kalibrasi tidak ditemukan' });
@@ -153,7 +164,12 @@ export const getUpcomingCalibrations = async (req, res) => {
         },
         status: 'Menunggu'
       },
-      include: [{ model: Asset, as: 'asset', attributes: ['name', 'room'] }],
+      include: [{ 
+        model: Asset, 
+        as: 'asset', 
+        attributes: ['name', 'roomId'],
+        include: [{ model: Room, as: 'room', attributes: ['name'] }]
+      }],
       order: [['nextCalibrationDate', 'ASC']]
     });
 

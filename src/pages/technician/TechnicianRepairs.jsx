@@ -158,7 +158,7 @@ const TechnicianRepairs = () => {
                 />
               )}
               <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-[10px] py-[4px] rounded-xl text-xs font-bold self-start">
-                <MapPin size={12} color="#f97316" /> {item.asset?.room || 'Gudang Alat'}
+                <MapPin size={12} color="#f97316" /> {item.asset?.room?.name || item.asset?.room || 'Gudang Alat'}
               </div>
             </div>
 
@@ -220,7 +220,7 @@ const TechnicianRepairs = () => {
       </div>
 
       <div className="inline-flex items-center gap-1 bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 px-[14px] py-[6px] rounded-xl text-xs font-bold mb-2">
-        <MapPin size={14} /> {selectedItem.asset?.room || 'Gudang Alat'}
+        <MapPin size={14} /> {selectedItem.asset?.room?.name || selectedItem.asset?.room || 'Gudang Alat'}
       </div>
 
       <h2 className="mt-2 mb-6 text-[1.8rem] font-extrabold text-slate-900 dark:text-white tracking-tight">{selectedItem.asset?.name || 'Aset'}</h2>

@@ -52,6 +52,10 @@ const User = sequelize.define('User', {
     defaultValue: false,
     allowNull: false,
   },
+  refreshToken: {
+    type: DataTypes.STRING(512),
+    allowNull: true,
+  },
 }, {
   hooks: {
     beforeCreate: async (user) => {

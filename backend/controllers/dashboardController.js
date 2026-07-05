@@ -1,4 +1,5 @@
 import Asset from '../models/Asset.js';
+import Room from '../models/Room.js';
 import Repair from '../models/Repair.js';
 import Request from '../models/Request.js';
 import Mutation from '../models/Mutation.js';
@@ -35,8 +36,9 @@ export const getDashboardSummary = async (req, res) => {
 
     // 3. Room Distribution
     const assetsByRoom = await Asset.findAll({
-      attributes: ['room', [Asset.sequelize.fn('COUNT', Asset.sequelize.col('id')), 'count']],
-      group: ['room'],
+      attributes: ['roomId', [Asset.sequelize.fn('COUNT', Asset.sequelize.col('Asset.id')), 'count']],
+      include: [{ model: Room, as: 'room', attributes: ['name'] }],
+      group: ['roomId', 'room.id', 'room.name'],
     });
 
     // 4. Upcoming Calibrations
@@ -87,7 +89,7 @@ export const getDashboardSummary = async (req, res) => {
         rusak: condRusak,
       },
       roomDistribution: assetsByRoom.map(item => ({
-        room: item.room,
+        room: item.room?.name || 'Gudang',
         count: parseInt(item.getDataValue('count')) || 0,
       })),
       upcomingCalibrations: upcomingCalibrations.map(cal => {

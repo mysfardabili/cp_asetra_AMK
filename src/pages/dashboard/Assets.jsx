@@ -82,7 +82,8 @@ const Assets = () => {
     if (!qrModalAsset) return;
     const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(window.location.origin + '/technician/scan?assetId=' + qrModalAsset.id);
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<html><head><title>Cetak QR - ' + qrModalAsset.id + '</title><style>@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap");body{font-family:"Inter",sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background-color:#fff}.label-card{border:3px solid #0f172a;border-radius:16px;padding:20px;width:300px;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,0.05)}.header{font-size:0.8rem;font-weight:800;color:#f97316;letter-spacing:1px;margin-bottom:12px;border-bottom:2px solid #f1f5f9;padding-bottom:8px}.qr-img{width:180px;height:180px;margin:10px auto}.asset-id{font-size:1.25rem;font-weight:800;color:#0f172a;margin:10px 0 5px 0}.asset-name{font-size:0.95rem;font-weight:600;color:#475569;margin:0 0 5px 0}.asset-room{font-size:0.8rem;font-weight:600;color:#64748b;margin:0}.footer-text{font-size:0.65rem;color:#94a3b8;margin-top:15px;border-top:1px solid #f1f5f9;padding-top:8px}</style></head><body><div class="label-card"><div class="header">ASETRA HOSPITAL MANAGEMENT</div><img class="qr-img" src="' + qrUrl + '" alt="QR Code" /><div class="asset-id">' + qrModalAsset.id + '</div><div class="asset-name">' + qrModalAsset.name + '</div><div class="asset-room">Ruangan: ' + qrModalAsset.room + '</div><div class="footer-text">Pindai dengan Kamera HP untuk Lapor / Detail</div></div><script>window.onload=function(){window.print();setTimeout(function(){window.close();},500);};</script></body></html>');
+    const roomName = qrModalAsset.room?.name || qrModalAsset.room || '-';
+    printWindow.document.write('<html><head><title>Cetak QR - ' + qrModalAsset.id + '</title><style>@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap");body{font-family:"Inter",sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background-color:#fff}.label-card{border:3px solid #0f172a;border-radius:16px;padding:20px;width:300px;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,0.05)}.header{font-size:0.8rem;font-weight:800;color:#f97316;letter-spacing:1px;margin-bottom:12px;border-bottom:2px solid #f1f5f9;padding-bottom:8px}.qr-img{width:180px;height:180px;margin:10px auto}.asset-id{font-size:1.25rem;font-weight:800;color:#0f172a;margin:10px 0 5px 0}.asset-name{font-size:0.95rem;font-weight:600;color:#475569;margin:0 0 5px 0}.asset-room{font-size:0.8rem;font-weight:600;color:#64748b;margin:0}.footer-text{font-size:0.65rem;color:#94a3b8;margin-top:15px;border-top:1px solid #f1f5f9;padding-top:8px}</style></head><body><div class="label-card"><div class="header">ASETRA HOSPITAL MANAGEMENT</div><img class="qr-img" src="' + qrUrl + '" alt="QR Code" /><div class="asset-id">' + qrModalAsset.id + '</div><div class="asset-name">' + qrModalAsset.name + '</div><div class="asset-room">Ruangan: ' + roomName + '</div><div class="footer-text">Pindai dengan Kamera HP untuk Lapor / Detail</div></div><script>window.onload=function(){window.print();setTimeout(function(){window.close();},500);};</script></body></html>');
     printWindow.document.close();
   };
 
@@ -163,7 +164,7 @@ const Assets = () => {
                     <td className="px-6 py-4 text-sm border-b border-border text-text-main align-middle">
                       <Link to={`/dashboard/assets/detail/${asset.id}`} className="text-inherit hover:underline font-semibold">{asset.name}</Link>
                     </td>
-                    <td className="px-6 py-4 text-sm border-b border-border text-text-main align-middle">{asset.room}</td>
+                    <td className="px-6 py-4 text-sm border-b border-border text-text-main align-middle">{asset.room?.name || asset.room || '-'}</td>
                     <td className="px-6 py-4 text-sm border-b border-border text-text-main align-middle">{asset.serialNumber}</td>
                     <td className="px-6 py-4 text-sm border-b border-border text-text-main align-middle">{formatRupiah(asset.price)}</td>
                     <td className="px-6 py-4 text-sm border-b border-border text-text-main align-middle">
@@ -222,7 +223,7 @@ const Assets = () => {
               />
               <div className="text-lg font-black tracking-tight text-slate-900 mt-2">{qrModalAsset.id}</div>
               <div className="text-sm font-bold text-slate-700 mt-0.5">{qrModalAsset.name}</div>
-              <div className="text-xs text-slate-500 mt-0.5">Ruangan: {qrModalAsset.room}</div>
+              <div className="text-xs text-slate-500 mt-0.5">Ruangan: {qrModalAsset.room?.name || qrModalAsset.room || '-'}</div>
             </div>
 
             <div className="flex gap-2 w-full">

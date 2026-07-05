@@ -1,10 +1,11 @@
 import Asset from '../models/Asset.js';
+import Room from '../models/Room.js';
 import Repair from '../models/Repair.js';
 import Calibration from '../models/Calibration.js';
 import Mutation from '../models/Mutation.js';
 import { Op } from 'sequelize';
 import { logActivity } from '../middleware/auditLogger.js';
-import { uploadToCloudinary } from '../services/cloudinaryService.js';
+import { uploadFileToCloudinary } from '../services/cloudinaryService.js';
 
 // @desc    Get all assets (with search and filters)
 // @route   GET /api/assets
@@ -22,30 +23,20 @@ export const getAssets = async (req, res) => {
     ];
   }
 
-  if (category) {
-    // Frontend options: medis, non-medis, fasilitas, it
-    // Store maps or matches
-    let catVal = category;
-    if (category === 'medis') catVal = 'Alat Medis';
-    if (category === 'non-medis') catVal = 'Non-Medis';
-    if (category === 'fasilitas') catVal = 'Fasilitas';
-    if (category === 'it') catVal = 'Perangkat IT';
-    
-    whereClause.category = catVal;
-  }
-
-  if (condition) {
-    whereClause.condition = condition;
-  }
-
-  if (status) {
-    whereClause.status = status;
-  }
-
   try {
+    const whereClause = {};
+
+    if (search) {
+      whereClause.name = { [Op.iLike]: `%${search}%` };
+    }
+    if (category && category !== 'all') whereClause.category = category;
+    if (condition && condition !== 'all') whereClause.condition = condition;
+    if (status && status !== 'all') whereClause.status = status;
+
     const assets = await Asset.findAll({
       where: whereClause,
-      order: [['id', 'ASC']],
+      include: [{ model: Room, as: 'room', attributes: ['id', 'name', 'building', 'department'] }],
+      order: [['createdAt', 'DESC']],
     });
     res.json(assets);
   } catch (error) {
@@ -62,8 +53,9 @@ export const getAssetById = async (req, res) => {
   try {
     const asset = await Asset.findByPk(id, {
       include: [
+        { model: Room, as: 'room', attributes: ['id', 'name', 'building', 'department'] },
         { model: Repair, as: 'repairs', order: [['date', 'DESC']] },
-        { model: Calibration, as: 'calibrations', order: [['nextCalibrationDate', 'DESC']] },
+        { model: Calibration, as: 'calibrations', order: [['calibrationDate', 'DESC']] },
         { model: Mutation, as: 'mutations', order: [['date', 'DESC']] },
       ],
     });
@@ -116,56 +108,39 @@ export const createAsset = async (req, res) => {
       id = `AST-${String(nextNum).padStart(3, '0')}`;
     }
 
-    // Handle file uploads ke Cloudinary
+    // Handle file uploads ke Cloudinary (dari disk tmp, bukan RAM)
     let img = null;
     let manualBook = null;
     let invoice = null;
     if (req.files) {
       if (req.files['image'] && req.files['image'].length > 0) {
-        const uploaded = await uploadToCloudinary(
-          req.files['image'][0].buffer,
+        const uploaded = await uploadFileToCloudinary(
+          req.files['image'][0].path,
           'asetra/assets/images'
         );
         img = uploaded.url;
       }
       if (req.files['document'] && req.files['document'].length > 0) {
-        const uploaded = await uploadToCloudinary(
-          req.files['document'][0].buffer,
+        const uploaded = await uploadFileToCloudinary(
+          req.files['document'][0].path,
           'asetra/assets/documents'
         );
         manualBook = uploaded.url;
       }
       if (req.files['invoice'] && req.files['invoice'].length > 0) {
-        const uploaded = await uploadToCloudinary(
-          req.files['invoice'][0].buffer,
+        const uploaded = await uploadFileToCloudinary(
+          req.files['invoice'][0].path,
           'asetra/assets/invoices'
         );
         invoice = uploaded.url;
       }
     }
 
-    // Map categories/rooms from frontend values to readable names if needed
-    const catMap = {
-      'medis': 'Alat Medis',
-      'non-medis': 'Non-Medis',
-      'fasilitas': 'Fasilitas',
-      'it': 'Perangkat IT',
-    };
-    const roomMap = {
-      'igd': 'IGD Bed 3',
-      'radiologi': 'Ruang Radiologi 1',
-      'operasi': 'Ruang Operasi 1',
-      'rawat-inap': 'Kamar Mawar 101',
-    };
-
-    const formattedCategory = catMap[category] || category || 'Alat Medis';
-    const formattedRoom = roomMap[room] || room || 'Gudang Alat';
-
     const newAsset = await Asset.create({
       id,
       name,
-      category: formattedCategory,
-      room: formattedRoom,
+      category: category || 'Alat Medis',
+      roomId: room,   // 'room' di req.body berisi UUID dari ruangan yang dipilih di frontend
       serialNumber,
       price: parseFloat(price) || 0,
       condition: condition || 'Baik',
@@ -223,58 +198,41 @@ export const updateAsset = async (req, res) => {
       description,
     } = req.body;
 
-    // Handle file uploads ke Cloudinary
+    // Handle file uploads ke Cloudinary (dari disk tmp, bukan RAM)
     let img = asset.img;
     let manualBook = asset.manualBook;
     let invoice = asset.invoice;
 
     if (req.files) {
       if (req.files['image'] && req.files['image'].length > 0) {
-        const uploaded = await uploadToCloudinary(
-          req.files['image'][0].buffer,
+        const uploaded = await uploadFileToCloudinary(
+          req.files['image'][0].path,
           'asetra/assets/images'
         );
         img = uploaded.url;
       }
       if (req.files['document'] && req.files['document'].length > 0) {
-        const uploaded = await uploadToCloudinary(
-          req.files['document'][0].buffer,
+        const uploaded = await uploadFileToCloudinary(
+          req.files['document'][0].path,
           'asetra/assets/documents'
         );
         manualBook = uploaded.url;
       }
       if (req.files['invoice'] && req.files['invoice'].length > 0) {
-        const uploaded = await uploadToCloudinary(
-          req.files['invoice'][0].buffer,
+        const uploaded = await uploadFileToCloudinary(
+          req.files['invoice'][0].path,
           'asetra/assets/invoices'
         );
         invoice = uploaded.url;
       }
     }
 
-    // Map categories/rooms from frontend values to readable names
-    const catMap = {
-      'medis': 'Alat Medis',
-      'non-medis': 'Non-Medis',
-      'fasilitas': 'Fasilitas',
-      'it': 'Perangkat IT',
-    };
-    const roomMap = {
-      'igd': 'IGD Bed 3',
-      'radiologi': 'Ruang Radiologi 1',
-      'operasi': 'Ruang Operasi 1',
-      'rawat-inap': 'Kamar Mawar 101',
-    };
-
-    if (category && catMap[category]) category = catMap[category];
-    if (room && roomMap[room]) room = roomMap[room];
-
     const oldValues = { ...asset.dataValues };
 
     await asset.update({
       name: name !== undefined ? name : asset.name,
       category: category !== undefined ? category : asset.category,
-      room: room !== undefined ? room : asset.room,
+      roomId: room !== undefined ? room : asset.roomId,  // 'room' dari frontend = UUID roomId
       serialNumber: serialNumber !== undefined ? serialNumber : asset.serialNumber,
       price: price !== undefined ? parseFloat(price) : asset.price,
       condition: condition !== undefined ? condition : asset.condition,
