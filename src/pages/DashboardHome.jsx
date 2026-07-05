@@ -92,7 +92,7 @@ const DashboardHome = () => {
           <p className="text-base text-slate-100 mb-6">Kelola dan pantau seluruh aset rumah sakit secara efektif, cepat, dan terintegrasi.</p>
           <button className="bg-white text-orange-600 px-6 py-[0.6rem] rounded-[2rem] font-semibold text-sm hover:bg-orange-50 hover:-translate-y-[2px] transition-all duration-200 inline-block" onClick={() => handleActionClick("Menyiapkan unduhan Laporan Bulanan...")}>Lihat Laporan Bulanan</button>
         </div>
-        <img src="/doctor-hero.png" alt="Doctor" className="absolute right-8 bottom-0 h-[120%] z-0 pointer-events-none max-md:opacity-15 max-md:-right-8" />
+        <img src="/doctor-hero.png" alt="Doctor" className="absolute right-8 bottom-0 h-full object-contain z-0 pointer-events-none max-md:opacity-15 max-md:-right-8" />
       </section>
 
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
