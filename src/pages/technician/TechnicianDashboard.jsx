@@ -15,6 +15,7 @@ const TechnicianDashboard = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showCalibrationModal, setShowCalibrationModal] = useState(false);
   const [calibrationItems, setCalibrationItems] = useState([]);
+  const [isUrgentBannerDismissed, setIsUrgentBannerDismissed] = useState(false);
 
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
@@ -40,7 +41,8 @@ const TechnicianDashboard = () => {
 
         setCalibrationItems(waitingCalibrations);
 
-        const urgent = pendingList.find(r => r.status === 'Pending') || pendingList[0] || null;
+        // Hanya tampilkan di banner darurat jika prioritasnya memang "tinggi"
+        const urgent = pendingList.find(r => r.priority === 'tinggi') || null;
 
         setStats({
           pending: pendingList.length,
@@ -77,13 +79,22 @@ const TechnicianDashboard = () => {
   return (
     <div style={{ animation: 'fadeIn 0.3s ease-in-out' }}>
       
-      {stats.urgentItem && (
-        <div className="bg-gradient-to-br from-red-500 to-red-600 text-white px-6 py-4 flex items-center gap-3 -mx-6 -mt-6 mb-6 shadow-[0_4px_15px_rgba(239,68,68,0.3)] animate-pulse-red">
-          <AlertTriangle size={24} color="white" />
-          <div>
-            <h4 className="m-0 text-xs uppercase tracking-[1px] font-extrabold">Prioritas Darurat</h4>
-            <p className="mt-[2px] m-0 text-[0.95rem] font-semibold">{stats.urgentItem}</p>
+      {stats.urgentItem && !isUrgentBannerDismissed && (
+        <div className="bg-gradient-to-br from-red-500 to-red-600 text-white px-6 py-4 flex items-center justify-between gap-3 -mx-6 -mt-6 mb-6 shadow-[0_4px_15px_rgba(239,68,68,0.3)] animate-pulse-red">
+          <div className="flex items-center gap-3">
+            <AlertTriangle size={24} color="white" />
+            <div>
+              <h4 className="m-0 text-xs uppercase tracking-[1px] font-extrabold">Prioritas Darurat</h4>
+              <p className="mt-[2px] m-0 text-[0.95rem] font-semibold">{stats.urgentItem}</p>
+            </div>
           </div>
+          <button 
+            onClick={() => setIsUrgentBannerDismissed(true)} 
+            className="bg-transparent border-none text-white hover:text-red-200 cursor-pointer p-1 flex items-center"
+            title="Sembunyikan Notifikasi"
+          >
+            <X size={20} />
+          </button>
         </div>
       )}
 

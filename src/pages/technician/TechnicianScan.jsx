@@ -347,7 +347,7 @@ const TechnicianScan = () => {
               </div>
 
               <form onSubmit={handleManualSearch} style={{ display: 'flex', gap: '8px', width: '100%' }}>
-                <input type="text" value={assetIdInput} onChange={(e) => setAssetIdInput(e.target.value)} placeholder="Ketik ID Aset (Contoh: AST-001)" style={{ flex: 1, padding: '1rem', borderRadius: '16px', border: '2px solid #e2e8f0', background: 'white', fontSize: '0.95rem', fontWeight: '700', outline: 'none' }} />
+                <input type="text" value={assetIdInput} onChange={(e) => setAssetIdInput(e.target.value)} placeholder="Ketik ID Aset (Contoh: AST-001)" style={{ flex: 1, padding: '1rem', borderRadius: '16px', border: '2px solid #e2e8f0', background: '#ffffff', color: '#0f172a', fontSize: '0.95rem', fontWeight: '700', outline: 'none' }} />
                 <button type="submit" disabled={!assetIdInput.trim()} style={{ padding: '0 1.25rem', borderRadius: '16px', background: '#f97316', border: 'none', cursor: 'pointer', opacity: !assetIdInput.trim() ? 0.5 : 1 }}>
                   <Search size={22} color="white" />
                 </button>
@@ -553,7 +553,21 @@ const TechnicianScan = () => {
                   <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', color: '#0f172a' }}>Lapor Kerusakan</h3>
                   <button onClick={() => setShowRepairModal(false)} style={{ background: '#f1f5f9', border: 'none', borderRadius: '12px', padding: '8px', cursor: 'pointer' }}><X size={18} color="#64748b" /></button>
                 </div>
-                <textarea value={repairDescription} onChange={(e) => setRepairDescription(e.target.value)} placeholder="Jelaskan kerusakan..." style={{ width: '100%', minHeight: '80px', padding: '0.75rem', borderRadius: '12px', border: '2px solid #e2e8f0', fontSize: '0.9rem', marginBottom: '1rem', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'none' }} />
+                
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '1rem' }}>
+                  <label style={{ fontSize: '0.75rem', fontWeight: '800', color: '#64748b' }}>TINGKAT PRIORITAS</label>
+                  <select value={repairPriority} onChange={(e) => setRepairPriority(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: '12px', border: '2px solid #e2e8f0', background: '#ffffff', color: '#0f172a', fontSize: '0.9rem', fontWeight: '700', outline: 'none' }}>
+                    <option value="rendah">Rendah (Dapat ditunda)</option>
+                    <option value="sedang">Sedang (Perlu penanganan)</option>
+                    <option value="tinggi">Tinggi (Berpengaruh pada pasien / Cito)</option>
+                  </select>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '1rem' }}>
+                  <label style={{ fontSize: '0.75rem', fontWeight: '800', color: '#64748b' }}>DESKRIPSI KERUSAKAN</label>
+                  <textarea value={repairDescription} onChange={(e) => setRepairDescription(e.target.value)} placeholder="Jelaskan kerusakan..." style={{ width: '100%', minHeight: '80px', padding: '0.75rem', borderRadius: '12px', border: '2px solid #e2e8f0', background: '#ffffff', color: '#0f172a', fontSize: '0.9rem', marginBottom: '1rem', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'none' }} />
+                </div>
+
                 <button onClick={handleCreateRepairFromScan} disabled={!repairDescription.trim() || isSubmittingRepair} style={{ width: '100%', padding: '0.85rem', background: '#ef4444', color: 'white', border: 'none', borderRadius: '14px', fontSize: '0.95rem', fontWeight: '800', cursor: 'pointer', opacity: !repairDescription.trim() || isSubmittingRepair ? 0.6 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                   {isSubmittingRepair ? <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /> : <AlertTriangle size={18} />} Kirim Laporan
                 </button>
