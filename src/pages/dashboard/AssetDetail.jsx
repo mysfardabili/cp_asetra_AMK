@@ -25,46 +25,45 @@ const AssetDetail = () => {
     setShowToast(true);
   };
 
-  const handleDownload = (url, type) => {
+  const handleDownload = async (url, type) => {
     if (!url) {
       showNotification(`File ${type} tidak tersedia untuk aset ini.`);
       return;
     }
     const resolvedUrl = getImageUrl(url);
+    showNotification(`Mengunduh file ${type}...`);
 
-    // Untuk file Cloudinary: tambahkan fl_attachment agar browser mengunduh langsung
-    // tanpa perlu fetch() yang bisa diblokir oleh CORS Cloudinary untuk file raw
-    if (resolvedUrl.includes('res.cloudinary.com')) {
-      // Sisipkan fl_attachment ke URL Cloudinary untuk force download
-      // Format: .../upload/v1234.../file.pdf → .../upload/fl_attachment/v1234.../file.pdf
-      const downloadUrl = resolvedUrl.replace('/upload/', '/upload/fl_attachment/');
+    try {
+      // Gunakan backend proxy untuk menghindari CORS & 401 Cloudinary
+      const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+      const token = localStorage.getItem('token');
+      const proxyUrl = `${API_BASE}/assets/download?url=${encodeURIComponent(resolvedUrl)}&filename=${encodeURIComponent(type)}`;
+
+      const resp = await fetch(proxyUrl, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+
+      if (!resp.ok) {
+        throw new Error(`Server error: ${resp.status}`);
+      }
+
+      const blob = await resp.blob();
+      // Ambil nama file dari header Content-Disposition jika tersedia
+      const disposition = resp.headers.get('Content-Disposition');
+      const nameMatch = disposition && disposition.match(/filename="?([^"]+)"?/);
+      const downloadName = nameMatch ? nameMatch[1] : type;
+
       const a = document.createElement('a');
-      a.href = downloadUrl;
-      a.target = '_blank'; // buka di tab baru sebagai fallback
-      a.rel = 'noopener noreferrer';
-      a.download = type; // hint nama file
+      a.href = URL.createObjectURL(blob);
+      a.download = downloadName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showNotification(`Mengunduh file ${type}...`);
-      return;
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch (err) {
+      console.error('[Download]', err);
+      showNotification('Gagal mengunduh file. Silakan coba lagi.');
     }
-
-    // Untuk file lokal (relative path): gunakan fetch + blob
-    showNotification(`Mengunduh file ${type}...`);
-    fetch(resolvedUrl)
-      .then(resp => resp.blob())
-      .then(blob => {
-        const extMap = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' };
-        const extCandidates = [blob.type && extMap[blob.type], resolvedUrl.match(/\.(\w+)(?:\?|$)/)?.[1]];
-        const ext = extCandidates.find(Boolean) || 'file';
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${type}.${ext}`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      })
-      .catch(() => showNotification('Gagal mengunduh file. Silakan coba lagi.'));
   };
 
   const handlePrint = () => {

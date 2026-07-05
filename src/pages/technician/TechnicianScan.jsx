@@ -475,36 +475,30 @@ const TechnicianScan = () => {
                 <div style={{ background: 'white', borderRadius: '20px', padding: '1.25rem', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '1rem', border: '1px solid #f1f5f9' }}>
                   <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.75rem', fontWeight: '800', color: '#94a3b8', letterSpacing: '0.5px' }}>GUIDEBOOK / MANUAL</p>
                   <a
-                    onClick={(e) => {
+                    onClick={async (e) => {
                       e.preventDefault();
                       const url = getImageUrl(asset.manualBook);
                       if (!url) return;
-                      // Gunakan fl_attachment Cloudinary untuk force download tanpa CORS block
-                      if (url.includes('res.cloudinary.com')) {
-                        const downloadUrl = url.replace('/upload/', '/upload/fl_attachment/');
+                      try {
+                        const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+                        const token = localStorage.getItem('token');
+                        const proxyUrl = `${API_BASE}/assets/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent('Manual Book')}`;
+                        const resp = await fetch(proxyUrl, {
+                          headers: { 'Authorization': `Bearer ${token}` },
+                        });
+                        if (!resp.ok) throw new Error(`Error ${resp.status}`);
+                        const blob = await resp.blob();
+                        const disposition = resp.headers.get('Content-Disposition');
+                        const nameMatch = disposition && disposition.match(/filename="?([^"]+)"?/);
+                        const downloadName = nameMatch ? nameMatch[1] : 'Manual Book';
                         const el = document.createElement('a');
-                        el.href = downloadUrl;
-                        el.target = '_blank';
-                        el.rel = 'noopener noreferrer';
-                        el.download = 'Manual Book';
+                        el.href = URL.createObjectURL(blob);
+                        el.download = downloadName;
                         document.body.appendChild(el);
                         el.click();
                         document.body.removeChild(el);
-                        return;
-                      }
-                      // Fallback fetch+blob untuk file lokal
-                      fetch(url)
-                        .then(r => r.blob())
-                        .then(blob => {
-                          const extMap = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' };
-                          const ext = (blob.type && extMap[blob.type]) || url.match(/\.(\w+)(?:\?|$)/)?.[1] || 'file';
-                          const el = document.createElement('a');
-                          el.href = URL.createObjectURL(blob);
-                          el.download = `manual_book.${ext}`;
-                          el.click();
-                          setTimeout(() => URL.revokeObjectURL(el.href), 1000);
-                        })
-                        .catch(() => {});
+                        setTimeout(() => URL.revokeObjectURL(el.href), 1000);
+                      } catch {}
                     }}
                     href={getImageUrl(asset.manualBook)}
                     style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', padding: '1rem', background: '#eff6ff', borderRadius: '14px', textDecoration: 'none', border: '1px solid #bfdbfe', transition: 'background 0.2s' }}
