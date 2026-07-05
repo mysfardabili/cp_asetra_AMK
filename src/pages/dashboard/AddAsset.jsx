@@ -14,6 +14,12 @@ const AddAsset = () => {
   const [showToast, setShowToast] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [rooms, setRooms] = useState([]);
+  const [displayPrice, setDisplayPrice] = useState('');
+
+  const handlePriceChange = (e) => {
+    const value = e.target.value.replace(/\D/g, '');
+    setDisplayPrice(value ? new Intl.NumberFormat('id-ID').format(value) : '');
+  };
 
   React.useEffect(() => {
     const fetchRooms = async () => {
@@ -110,7 +116,8 @@ const AddAsset = () => {
             </div>
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Harga (Rp)</label>
-              <input type="number" name="price" className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" placeholder="Masukkan harga aset" required />
+              <input type="hidden" name="price" value={displayPrice.replace(/\D/g, '')} />
+              <input type="text" value={displayPrice} onChange={handlePriceChange} className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" placeholder="Masukkan harga aset" required />
             </div>
           </div>
 

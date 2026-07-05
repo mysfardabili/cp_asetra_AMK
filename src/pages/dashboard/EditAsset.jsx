@@ -177,7 +177,8 @@ const EditAsset = () => {
             </div>
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Harga (Rp)</label>
-              <input type="number" name="price" value={assetData.price} onChange={handleChange} className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" placeholder="Masukkan harga aset" required />
+              <input type="hidden" name="price" value={assetData.price} />
+              <input type="text" value={assetData.price ? new Intl.NumberFormat('id-ID').format(assetData.price) : ''} onChange={(e) => setAssetData(prev => ({...prev, price: e.target.value.replace(/\D/g, '')}))} className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" placeholder="Masukkan harga aset" required />
             </div>
           </div>
 
