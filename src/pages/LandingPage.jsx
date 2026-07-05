@@ -160,7 +160,7 @@ const LandingPage = () => {
       </div>
 
       {/* Cara Kerja */}
-      <section className="py-20 bg-orange-50 dark:bg-slate-800/30">
+      <section id="tentang" className="py-20 bg-orange-50 dark:bg-slate-800/30">
         <div className="max-w-[1200px] mx-auto px-8">
           <div className="text-center mb-16">
             <h2 className="text-[2.2rem] font-extrabold mb-4">Cara Kerja Asetra</h2>
@@ -294,7 +294,7 @@ const LandingPage = () => {
       </section>
 
       {/* Footer / CTA Area */}
-      <section className="bg-orange-50 dark:bg-slate-800/30">
+      <section id="kontak" className="bg-orange-50 dark:bg-slate-800/30">
         
         {/* Floating CTA Banner */}
         <div className="max-w-[1200px] mx-auto px-8 relative">
