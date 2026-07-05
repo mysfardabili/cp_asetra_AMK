@@ -481,12 +481,14 @@ const TechnicianScan = () => {
                         const url = getImageUrl(asset.manualBook);
                         const resp = await fetch(url);
                         const blob = await resp.blob();
-                        const ext = url.split('.').pop().split('?')[0];
+                        const extMap = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' };
+                        const extCandidates = [blob.type && extMap[blob.type], url.match(/\.(\w+)(?:\?|$)/)?.[1]];
+                        const ext = extCandidates.find(Boolean) || 'file';
                         const el = document.createElement('a');
                         el.href = URL.createObjectURL(blob);
                         el.download = `manual_book.${ext}`;
                         el.click();
-                        URL.revokeObjectURL(el.href);
+                        setTimeout(() => URL.revokeObjectURL(el.href), 1000);
                       } catch {}
                     }}
                     href={getImageUrl(asset.manualBook)}

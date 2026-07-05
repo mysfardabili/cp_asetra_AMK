@@ -24,13 +24,17 @@ export const uploadToCloudinary = (fileBuffer, folder, options = {}, originalNam
       return resolve({ url: 'https://res.cloudinary.com/demo/image/upload/v1312461204/sample.jpg', publicId: 'dummy_public_id' });
     }
     let resourceType = 'auto';
+    let extraOpts = {};
     if (originalName) {
       const ext = path.extname(originalName).toLowerCase();
       const imageExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
       resourceType = imageExtensions.includes(ext) ? 'image' : 'raw';
+      if (resourceType === 'raw' && ext) {
+        extraOpts.public_id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}${ext}`;
+      }
     }
     const uploadStream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: resourceType, ...options },
+      { folder, resource_type: resourceType, ...extraOpts, ...options },
       (error, result) => {
         if (error) {
           console.error('[Cloudinary] Upload error:', error.message);
@@ -60,9 +64,14 @@ export const uploadFileToCloudinary = (filePath, folder, options = {}) => {
     const ext = path.extname(filePath).toLowerCase();
     const resourceType = imageExtensions.includes(ext) ? 'image' : 'raw';
 
+    let extraOpts = {};
+    if (resourceType === 'raw' && ext) {
+      extraOpts.public_id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}${ext}`;
+    }
+
     const readStream = fs.createReadStream(filePath);
     const uploadStream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: resourceType, ...options },
+      { folder, resource_type: resourceType, ...extraOpts, ...options },
       (error, result) => {
         // Selalu hapus file tmp setelah proses selesai (sukses atau gagal)
         try { fs.unlinkSync(filePath); } catch (_) {}
