@@ -56,6 +56,68 @@ const upload = multer({
 // Protect all routes
 router.use(protect);
 
+// ============================================
+// Proxy Download: stream file dari Cloudinary via backend
+// Menghindari CORS block & HTTP 401 saat akses raw file Cloudinary dari browser
+// GET /api/assets/download?url=<encoded_url>&filename=<name>
+// ============================================
+router.get('/download', authorize('admin', 'technician'), async (req, res) => {
+  const { url, filename } = req.query;
+
+  if (!url) {
+    return res.status(400).json({ message: 'Parameter url diperlukan.' });
+  }
+
+  // Validasi hanya izinkan URL dari Cloudinary akun kita
+  let decodedUrl;
+  try {
+    decodedUrl = decodeURIComponent(url);
+  } catch {
+    return res.status(400).json({ message: 'URL tidak valid.' });
+  }
+
+  const allowedHosts = ['res.cloudinary.com'];
+  try {
+    const parsed = new URL(decodedUrl);
+    if (!allowedHosts.some(h => parsed.hostname === h)) {
+      return res.status(403).json({ message: 'Host tidak diizinkan.' });
+    }
+  } catch {
+    return res.status(400).json({ message: 'Format URL tidak valid.' });
+  }
+
+  try {
+    // Fetch file dari Cloudinary (server-to-server, tidak ada CORS block)
+    const response = await fetch(decodedUrl);
+
+    if (!response.ok) {
+      return res.status(response.status).json({ message: `Cloudinary mengembalikan error: ${response.status}` });
+    }
+
+    // Tentukan nama file unduhan
+    const safeFilename = (filename || 'document').replace(/[^a-zA-Z0-9._-]/g, '_');
+    // Ambil ekstensi dari URL jika belum ada di filename
+    const urlExt = decodedUrl.match(/\.(\w{2,5})(?:\?|$)/)?.[1];
+    const downloadName = safeFilename.includes('.') ? safeFilename : `${safeFilename}${urlExt ? '.' + urlExt : ''}`;
+
+    // Set header agar browser mengunduh (bukan membuka) file
+    const contentType = response.headers.get('content-type') || 'application/octet-stream';
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
+
+    const contentLength = response.headers.get('content-length');
+    if (contentLength) res.setHeader('Content-Length', contentLength);
+
+    // Stream body langsung ke response (tidak load semua ke RAM)
+    const { Readable } = await import('stream');
+    Readable.fromWeb(response.body).pipe(res);
+
+  } catch (error) {
+    console.error('[Download Proxy] Error:', error.message);
+    res.status(500).json({ message: 'Gagal mengunduh file dari server.' });
+  }
+});
+
 router.route('/')
   .get(authorize('admin', 'technician'), getAssets)
   .post(authorize('admin'), upload.fields([{ name: 'image', maxCount: 1 }, { name: 'document', maxCount: 1 }, { name: 'invoice', maxCount: 1 }]), validateAsset, createAsset);

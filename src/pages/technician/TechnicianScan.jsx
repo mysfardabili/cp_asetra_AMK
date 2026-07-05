@@ -477,17 +477,26 @@ const TechnicianScan = () => {
                   <a
                     onClick={async (e) => {
                       e.preventDefault();
+                      const url = getImageUrl(asset.manualBook);
+                      if (!url) return;
                       try {
-                        const url = getImageUrl(asset.manualBook);
-                        const resp = await fetch(url);
+                        const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+                        const token = localStorage.getItem('token');
+                        const proxyUrl = `${API_BASE}/assets/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent('Manual Book')}`;
+                        const resp = await fetch(proxyUrl, {
+                          headers: { 'Authorization': `Bearer ${token}` },
+                        });
+                        if (!resp.ok) throw new Error(`Error ${resp.status}`);
                         const blob = await resp.blob();
-                        const extMap = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' };
-                        const extCandidates = [blob.type && extMap[blob.type], url.match(/\.(\w+)(?:\?|$)/)?.[1]];
-                        const ext = extCandidates.find(Boolean) || 'file';
+                        const disposition = resp.headers.get('Content-Disposition');
+                        const nameMatch = disposition && disposition.match(/filename="?([^"]+)"?/);
+                        const downloadName = nameMatch ? nameMatch[1] : 'Manual Book';
                         const el = document.createElement('a');
                         el.href = URL.createObjectURL(blob);
-                        el.download = `manual_book.${ext}`;
+                        el.download = downloadName;
+                        document.body.appendChild(el);
                         el.click();
+                        document.body.removeChild(el);
                         setTimeout(() => URL.revokeObjectURL(el.href), 1000);
                       } catch {}
                     }}
