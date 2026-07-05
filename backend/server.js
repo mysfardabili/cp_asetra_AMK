@@ -115,26 +115,22 @@ const startServer = async () => {
     await sequelize.authenticate();
     console.log('Koneksi database berhasil.');
 
-    // Hapus foreign key constraint lama jika ada (aman untuk database baru maupun lama)
-    // Ini menyelesaikan error "foreign key constraint cannot be implemented" saat deploy ulang
+    // Sync tabel dengan strategi aman:
+    // force: false  → hanya buat tabel jika BELUM ADA (tidak ubah schema yang sudah ada)
+    // Urutan tetap penting: parent (Rooms, Users) dulu, baru child (Assets, dll)
     try {
       await sequelize.query('ALTER TABLE IF EXISTS "Assets" DROP CONSTRAINT IF EXISTS "Assets_roomId_fkey";');
-      console.log('Constraint lama dihapus (jika ada).');
-    } catch (e) {
-      console.log('Tidak ada constraint lama yang perlu dihapus.');
-    }
+    } catch (e) { /* constraint tidak ada, lanjutkan */ }
 
-    // Sync tabel secara BERURUTAN: parent dulu, baru child (foreign key)
-    // Urutan ini WAJIB agar foreign key constraint tidak gagal saat pertama deploy
-    await User.sync({ alter: true });
-    await Room.sync({ alter: true });       // ← harus sebelum Asset (roomId FK)
-    await Asset.sync({ alter: true });      // ← butuh Room
-    await Repair.sync({ alter: true });     // ← butuh Asset
-    await Calibration.sync({ alter: true }); // ← butuh Asset
-    await Mutation.sync({ alter: true });   // ← butuh Asset
-    await Request.sync({ alter: true });
-    await Notification.sync({ alter: true });
-    await AuditLog.sync({ alter: true });   // ← butuh User
+    await User.sync({ force: false });
+    await Room.sync({ force: false });
+    await Asset.sync({ force: false });
+    await Repair.sync({ force: false });
+    await Calibration.sync({ force: false });
+    await Mutation.sync({ force: false });
+    await Request.sync({ force: false });
+    await Notification.sync({ force: false });
+    await AuditLog.sync({ force: false });
     console.log('Skema database tersinkronisasi.');
 
     await seedDatabase();
