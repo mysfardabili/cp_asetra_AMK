@@ -5,6 +5,7 @@ import {
   MapPin, Box, Hash, Calendar, QrCode, Image as ImageIcon, Download, Loader2
 } from 'lucide-react';
 import Toast from '../../components/Toast';
+import { getImageUrl } from '../../utils/imageHelper';
 
 import { api } from '../../services/api';
 
@@ -29,12 +30,13 @@ const AssetDetail = () => {
       showNotification(`File ${type} tidak tersedia untuk aset ini.`);
       return;
     }
+    const resolvedUrl = getImageUrl(url);
     showNotification(`Mengunduh file ${type}...`);
     try {
-      const resp = await fetch(url);
+      const resp = await fetch(resolvedUrl);
       const blob = await resp.blob();
       const extMap = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' };
-      const extCandidates = [blob.type && extMap[blob.type], url.match(/\.(\w+)(?:\?|$)/)?.[1]];
+      const extCandidates = [blob.type && extMap[blob.type], resolvedUrl.match(/\.(\w+)(?:\?|$)/)?.[1]];
       const ext = extCandidates.find(Boolean) || 'file';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -183,7 +185,7 @@ const AssetDetail = () => {
       <div className="detail-header-card">
         <div className="detail-image-container">
           {asset.img ? (
-            <img src={asset.img} alt={asset.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <img src={getImageUrl(asset.img)} alt={asset.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           ) : (
             <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: '#cbd5e1' }}>
               <ImageIcon size={64} />
