@@ -33,12 +33,14 @@ const AssetDetail = () => {
     try {
       const resp = await fetch(url);
       const blob = await resp.blob();
-      const ext = url.split('.').pop().split('?')[0];
+      const extMap = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' };
+      const extCandidates = [blob.type && extMap[blob.type], url.match(/\.(\w+)(?:\?|$)/)?.[1]];
+      const ext = extCandidates.find(Boolean) || 'file';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `${type}.${ext}`;
       a.click();
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     } catch {
       showNotification('Gagal mengunduh file. Silakan coba lagi.');
     }
