@@ -28,7 +28,7 @@ const protect = async (req, res, next) => {
   }
 
   if (!token) {
-    res.status(401).json({ message: 'Akses ditolak, token tidak tersedia' });
+    return res.status(401).json({ message: 'Akses ditolak, token tidak tersedia' });
   }
 };
 

@@ -17,7 +17,7 @@ const Asset = sequelize.define('Asset', {
   },
   roomId: {
     type: DataTypes.UUID,
-    allowNull: false,
+    allowNull: true,
   },
   serialNumber: {
     type: DataTypes.STRING,
