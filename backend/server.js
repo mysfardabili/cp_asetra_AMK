@@ -122,15 +122,15 @@ const startServer = async () => {
       await sequelize.query('ALTER TABLE IF EXISTS "Assets" DROP CONSTRAINT IF EXISTS "Assets_roomId_fkey";');
     } catch (e) { /* constraint tidak ada, lanjutkan */ }
 
-    await User.sync({ force: false });
-    await Room.sync({ force: false });
-    await Asset.sync({ force: false });
-    await Repair.sync({ force: false });
-    await Calibration.sync({ force: false });
-    await Mutation.sync({ force: false });
-    await Request.sync({ force: false });
-    await Notification.sync({ force: false });
-    await AuditLog.sync({ force: false });
+    await User.sync({ alter: true });
+    await Room.sync({ alter: true });
+    await Asset.sync({ alter: true });
+    await Repair.sync({ alter: true });
+    await Calibration.sync({ alter: true });
+    await Mutation.sync({ alter: true });
+    await Request.sync({ alter: true });
+    await Notification.sync({ alter: true });
+    await AuditLog.sync({ alter: true });
     console.log('Skema database tersinkronisasi.');
 
     await seedDatabase();

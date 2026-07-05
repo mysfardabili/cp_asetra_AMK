@@ -68,7 +68,6 @@ router.get('/download', authorize('admin', 'technician'), async (req, res) => {
     return res.status(400).json({ message: 'Parameter url diperlukan.' });
   }
 
-  // Validasi hanya izinkan URL dari Cloudinary akun kita
   let decodedUrl;
   try {
     decodedUrl = decodeURIComponent(url);
@@ -76,45 +75,101 @@ router.get('/download', authorize('admin', 'technician'), async (req, res) => {
     return res.status(400).json({ message: 'URL tidak valid.' });
   }
 
-  const allowedHosts = ['res.cloudinary.com'];
+  // Validasi hanya izinkan URL dari Cloudinary
   try {
     const parsed = new URL(decodedUrl);
-    if (!allowedHosts.some(h => parsed.hostname === h)) {
+    if (parsed.hostname !== 'res.cloudinary.com') {
       return res.status(403).json({ message: 'Host tidak diizinkan.' });
     }
   } catch {
     return res.status(400).json({ message: 'Format URL tidak valid.' });
   }
 
-  try {
-    // Fetch file dari Cloudinary (server-to-server, tidak ada CORS block)
-    const response = await fetch(decodedUrl);
+  console.log('[Download Proxy] Original URL:', decodedUrl);
 
-    if (!response.ok) {
-      return res.status(response.status).json({ message: `Cloudinary mengembalikan error: ${response.status}` });
+  try {
+    // Untuk file Cloudinary raw: generate signed URL menggunakan SDK
+    // URL format: https://res.cloudinary.com/<cloud>/raw/upload/v<version>/<public_id>
+    const cloudinaryRawMatch = decodedUrl.match(/res\.cloudinary\.com\/[^/]+\/raw\/upload\/(?:v\d+\/)?(.+)$/);
+    let fetchUrl = decodedUrl;
+
+    if (cloudinaryRawMatch) {
+      const { default: cloudinary } = await import('../services/cloudinaryService.js');
+      const publicId = cloudinaryRawMatch[1]; // e.g., asetra/assets/documents/1783263431467_wdwre9.pdf
+      fetchUrl = cloudinary.url(publicId, {
+        resource_type: 'raw',
+        sign_url: true,
+        type: 'authenticated',
+      });
+      console.log('[Download Proxy] Trying authenticated signed URL:', fetchUrl);
+      
+      let response = await fetch(fetchUrl);
+      
+      // Jika authenticated type gagal, coba dengan type upload + signed
+      if (!response.ok) {
+        console.log('[Download Proxy] Authenticated failed, trying upload signed URL...');
+        fetchUrl = cloudinary.url(publicId, {
+          resource_type: 'raw',
+          sign_url: true,
+          type: 'upload',
+        });
+        console.log('[Download Proxy] Upload signed URL:', fetchUrl);
+        response = await fetch(fetchUrl);
+      }
+
+      // Jika signed juga gagal, coba URL langsung (mungkin file sudah public)
+      if (!response.ok) {
+        console.log('[Download Proxy] Signed URLs failed, trying original URL directly...');
+        response = await fetch(decodedUrl);
+      }
+
+      console.log('[Download Proxy] Final status:', response.status, response.statusText);
+
+      if (!response.ok) {
+        return res.status(response.status).json({ 
+          message: `Cloudinary error: ${response.status} ${response.statusText}. File mungkin perlu di-upload ulang.` 
+        });
+      }
+
+      const arrayBuffer = await response.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      console.log('[Download Proxy] File size:', buffer.length, 'bytes');
+
+      const safeFilename = (filename || 'document').replace(/[^a-zA-Z0-9._\- ]/g, '_');
+      const urlExt = decodedUrl.match(/\.(\w{2,5})(?:\?|$)/)?.[1];
+      const downloadName = safeFilename.includes('.') ? safeFilename : `${safeFilename}${urlExt ? '.' + urlExt : ''}`;
+
+      const contentType = response.headers.get('content-type') || 'application/octet-stream';
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
+      res.setHeader('Content-Length', buffer.length);
+      return res.send(buffer);
     }
 
-    // Tentukan nama file unduhan
-    const safeFilename = (filename || 'document').replace(/[^a-zA-Z0-9._-]/g, '_');
-    // Ambil ekstensi dari URL jika belum ada di filename
+    // Fallback: file Cloudinary non-raw (image, video) — akses langsung
+    const response = await fetch(decodedUrl);
+    console.log('[Download Proxy] Direct fetch status:', response.status);
+
+    if (!response.ok) {
+      return res.status(response.status).json({ message: `Cloudinary error: ${response.status} ${response.statusText}` });
+    }
+
+    const arrayBuffer = await response.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    const safeFilename = (filename || 'document').replace(/[^a-zA-Z0-9._\- ]/g, '_');
     const urlExt = decodedUrl.match(/\.(\w{2,5})(?:\?|$)/)?.[1];
     const downloadName = safeFilename.includes('.') ? safeFilename : `${safeFilename}${urlExt ? '.' + urlExt : ''}`;
 
-    // Set header agar browser mengunduh (bukan membuka) file
     const contentType = response.headers.get('content-type') || 'application/octet-stream';
     res.setHeader('Content-Type', contentType);
     res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
-
-    const contentLength = response.headers.get('content-length');
-    if (contentLength) res.setHeader('Content-Length', contentLength);
-
-    // Stream body langsung ke response (tidak load semua ke RAM)
-    const { Readable } = await import('stream');
-    Readable.fromWeb(response.body).pipe(res);
+    res.setHeader('Content-Length', buffer.length);
+    res.send(buffer);
 
   } catch (error) {
-    console.error('[Download Proxy] Error:', error.message);
-    res.status(500).json({ message: 'Gagal mengunduh file dari server.' });
+    console.error('[Download Proxy] Error:', error);
+    res.status(500).json({ message: 'Gagal mengunduh file dari server.', detail: error.message });
   }
 });
 
