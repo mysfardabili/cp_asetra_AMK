@@ -121,9 +121,11 @@ const EditAsset = () => {
   return (
     <div className="flex flex-col gap-6 h-full">
       {showToast && <Toast message="Perubahan berhasil disimpan!" onClose={() => setShowToast(false)} />}
-      <div className="flex justify-between items-center" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <button className="bg-transparent border-none cursor-pointer p-2" onClick={() => navigate(-1)}><ArrowLeft size={24} /></button>
-        <h1 className="text-2xl font-bold text-text-main" style={{ margin: 0 }}>Edit Data Aset {id ? `(${id})` : ''}</h1>
+      <div className="flex items-center gap-4">
+        <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 p-2.5 rounded-custom-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-all flex items-center justify-center shrink-0" onClick={() => navigate(-1)}>
+          <ArrowLeft size={20} />
+        </button>
+        <h1 className="text-2xl font-bold text-text-main m-0 leading-tight">Edit Data Aset {id ? `(${id})` : ''}</h1>
       </div>
 
       <div className="bg-surface p-8 rounded-xl shadow-custom-sm border border-border max-w-[800px]">
