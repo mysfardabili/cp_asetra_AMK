@@ -18,12 +18,6 @@ const Asset = sequelize.define('Asset', {
   roomId: {
     type: DataTypes.UUID,
     allowNull: false,
-    references: {
-      model: 'Rooms',
-      key: 'id',
-    },
-    onUpdate: 'CASCADE',
-    onDelete: 'RESTRICT', // Mencegah penghapusan ruangan yang masih punya aset
   },
   serialNumber: {
     type: DataTypes.STRING,

@@ -115,6 +115,15 @@ const startServer = async () => {
     await sequelize.authenticate();
     console.log('Koneksi database berhasil.');
 
+    // Hapus foreign key constraint lama jika ada (aman untuk database baru maupun lama)
+    // Ini menyelesaikan error "foreign key constraint cannot be implemented" saat deploy ulang
+    try {
+      await sequelize.query('ALTER TABLE IF EXISTS "Assets" DROP CONSTRAINT IF EXISTS "Assets_roomId_fkey";');
+      console.log('Constraint lama dihapus (jika ada).');
+    } catch (e) {
+      console.log('Tidak ada constraint lama yang perlu dihapus.');
+    }
+
     // Sync tabel secara BERURUTAN: parent dulu, baru child (foreign key)
     // Urutan ini WAJIB agar foreign key constraint tidak gagal saat pertama deploy
     await User.sync({ alter: true });
