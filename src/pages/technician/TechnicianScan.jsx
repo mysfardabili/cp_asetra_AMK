@@ -340,15 +340,25 @@ const TechnicianScan = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%' }}>
-                <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
-                <span style={{ color: '#94a3b8', fontSize: '0.8rem', fontWeight: '700' }}>ATAU INPUT MANUAL</span>
-                <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
+              <div className="flex items-center gap-3 w-full">
+                <div className="flex-1 h-[1px] bg-slate-200 dark:bg-slate-700" />
+                <span className="text-slate-400 dark:text-slate-500 text-[0.8rem] font-bold">ATAU INPUT MANUAL</span>
+                <div className="flex-1 h-[1px] bg-slate-200 dark:bg-slate-700" />
               </div>
 
-              <form onSubmit={handleManualSearch} style={{ display: 'flex', gap: '8px', width: '100%' }}>
-                <input type="text" value={assetIdInput} onChange={(e) => setAssetIdInput(e.target.value)} placeholder="Ketik ID Aset (Contoh: AST-001)" style={{ flex: 1, padding: '1rem', borderRadius: '16px', border: '2px solid #e2e8f0', background: '#ffffff', color: '#0f172a', fontSize: '0.95rem', fontWeight: '700', outline: 'none' }} />
-                <button type="submit" disabled={!assetIdInput.trim()} style={{ padding: '0 1.25rem', borderRadius: '16px', background: '#f97316', border: 'none', cursor: 'pointer', opacity: !assetIdInput.trim() ? 0.5 : 1 }}>
+              <form onSubmit={handleManualSearch} className="flex gap-2 w-full">
+                <input 
+                  type="text" 
+                  value={assetIdInput} 
+                  onChange={(e) => setAssetIdInput(e.target.value)} 
+                  placeholder="Ketik ID Aset (Contoh: AST-001)" 
+                  className="flex-1 p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-[0.95rem] font-bold outline-none transition-all focus:border-orange-500 dark:focus:border-orange-500" 
+                />
+                <button 
+                  type="submit" 
+                  disabled={!assetIdInput.trim()} 
+                  className="px-5 rounded-2xl bg-orange-500 text-white cursor-pointer transition-opacity flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                >
                   <Search size={22} color="white" />
                 </button>
               </form>

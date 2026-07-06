@@ -132,7 +132,7 @@ const TechnicianProfile = () => {
         <div className="flex flex-col items-center">
           {/* Avatar Container */}
           <div className="relative mb-6">
-            <div className="w-[100px] h-[100px] bg-orange-50/50 rounded-full flex items-center justify-center border-4 border-white shadow-[0_8px_30px_rgba(249,115,22,0.12)] overflow-hidden">
+            <div className="w-[100px] h-[100px] bg-orange-50/50 rounded-full flex items-center justify-center border-4 border-white dark:border-slate-800 shadow-[0_8px_30px_rgba(249,115,22,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)] overflow-hidden">
               {techUser.profilePicture ? (
                 <img 
                   src={getImageUrl(techUser.profilePicture)} 
@@ -206,7 +206,7 @@ const TechnicianProfile = () => {
           
           {/* Avatar Upload Container */}
           <div className="self-center relative mb-4">
-            <div className="w-[100px] h-[100px] bg-orange-50/50 rounded-full flex items-center justify-center border-4 border-white shadow-[0_8px_30px_rgba(249, 115, 22, 0.12)] overflow-hidden">
+            <div className="w-[100px] h-[100px] bg-orange-50/50 rounded-full flex items-center justify-center border-4 border-white dark:border-slate-800 shadow-[0_8px_30px_rgba(249,115,22,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)] overflow-hidden">
               {previewUrl ? (
                 <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
               ) : techUser.profilePicture ? (
@@ -217,7 +217,7 @@ const TechnicianProfile = () => {
             </div>
 
             {/* Upload Button Overlay */}
-            <div className="absolute bottom-0 right-0 bg-orange-500 text-white rounded-full p-1.5 shadow-[0_4px_10px_rgba(255,107,0,0.3)] cursor-pointer flex items-center justify-center">
+            <div className="absolute bottom-0 right-0 bg-orange-500 text-white rounded-full p-1.5 border-2 border-white dark:border-slate-800 shadow-[0_4px_10px_rgba(255,107,0,0.3)] cursor-pointer flex items-center justify-center">
               <Camera size={16} />
               <input 
                 type="file"
@@ -243,7 +243,7 @@ const TechnicianProfile = () => {
                 defaultValue={techUser.name}
                 required
                 placeholder="Masukkan nama lengkap"
-                className="form-input"
+                className="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm font-semibold outline-none transition-colors focus:border-orange-500 dark:focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]"
               />
             </div>
 
@@ -255,7 +255,7 @@ const TechnicianProfile = () => {
                 defaultValue={techUser.email}
                 required
                 placeholder="Masukkan alamat email"
-                className="form-input"
+                className="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm font-semibold outline-none transition-colors focus:border-orange-500 dark:focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]"
               />
             </div>
 
@@ -266,7 +266,7 @@ const TechnicianProfile = () => {
                 name="phone"
                 defaultValue={techUser.phone}
                 placeholder="Contoh: 081234567890"
-                className="form-input"
+                className="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm font-semibold outline-none transition-colors focus:border-orange-500 dark:focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]"
                 onChange={(e) => { e.target.value = e.target.value.replace(/\D/g, ''); }}
               />
             </div>
