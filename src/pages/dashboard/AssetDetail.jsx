@@ -293,11 +293,11 @@ const AssetDetail = () => {
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between p-4 border border-border rounded-xl">
                   <div className="flex items-center gap-3 font-medium text-text-main"><FileText size={20} color="#f97316" /> Manual Book.pdf</div>
-                  <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all text-xs px-3 py-1.5" onClick={() => handleDownload(asset.manualBook, 'Manual Book')}><Download size={14} /> Unduh</button>
+                  <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 rounded-custom-md font-semibold inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all text-xs px-3 py-1.5" onClick={() => handleDownload(asset.manualBook, 'Manual Book')}><Download size={14} /> Unduh</button>
                 </div>
                 <div className="flex items-center justify-between p-4 border border-border rounded-xl">
                   <div className="flex items-center gap-3 font-medium text-text-main"><FileText size={20} color="#f97316" /> Invoice Pembelian.pdf</div>
-                  <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all text-xs px-3 py-1.5" onClick={() => handleDownload(asset.invoice, 'Invoice Pembelian')}><Download size={14} /> Unduh</button>
+                  <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 rounded-custom-md font-semibold inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all text-xs px-3 py-1.5" onClick={() => handleDownload(asset.invoice, 'Invoice Pembelian')}><Download size={14} /> Unduh</button>
                 </div>
               </div>
             </div>
@@ -392,7 +392,7 @@ const AssetDetail = () => {
                         'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400'
                       }`}>{cal.result}</span>
                     </td>
-                    <td className="px-6 py-4 text-sm border-b border-border text-text-main align-middle font-bold text-orange-500"><Calendar size={14} style={{ display: 'inline', marginRight: '4px', verticalAlign: 'text-bottom' }} /> {cal.nextDue}</td>
+                    <td className="px-6 py-4 text-sm border-b border-border align-middle font-bold text-orange-500"><Calendar size={14} style={{ display: 'inline', marginRight: '4px', verticalAlign: 'text-bottom' }} /> {cal.nextDue}</td>
                   </tr>
                 ))}
               </tbody>

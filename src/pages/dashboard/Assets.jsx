@@ -170,14 +170,14 @@ const Assets = () => {
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">ID Aset</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Nama Aset</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Lokasi</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">No. Seri</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Harga</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Status</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Kondisi</th>
-                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 bg-surface z-10">Aksi</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 z-10">ID Aset</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 z-10">Nama Aset</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 z-10">Lokasi</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 z-10">No. Seri</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 z-10">Harga</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 z-10">Status</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 z-10">Kondisi</th>
+                  <th className="bg-surface px-6 py-4 font-semibold text-sm text-text-muted border-b border-border sticky top-0 z-10">Aksi</th>
                 </tr>
               </thead>
               <tbody>

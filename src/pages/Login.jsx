@@ -63,7 +63,7 @@ const Login = () => {
 
 
   return (
-    {/* Container login */}
+    // Container login
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-200 dark:from-slate-900 dark:to-slate-800 p-3 md:p-4">
       <div className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-[10px] p-6 md:p-12 rounded-custom-lg shadow-custom-lg w-full max-w-[450px] border border-white/50 dark:border-slate-700/50">
         <div className="text-center mb-8 relative">

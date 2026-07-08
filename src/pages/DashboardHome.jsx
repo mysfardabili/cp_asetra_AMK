@@ -70,7 +70,7 @@ const DashboardHome = () => {
       <div style={{ padding: '2rem', textAlign: 'center', color: '#ef4444' }}>
         <h3>Gagal Memuat Dashboard</h3>
         <p>{error}</p>
-        <button onClick={() => window.location.reload()} className="bg-primary text-white px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-primary-dark transition-colors duration-200 my-4 mx-auto block">Segarkan Halaman</button>
+        <button onClick={() => window.location.reload()} className="bg-primary text-white px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-primary-dark transition-colors duration-200 my-4 mx-auto">Segarkan Halaman</button>
       </div>
     );
   }
@@ -311,7 +311,7 @@ const DashboardHome = () => {
                 const urgentColor = isUrgent ? 'text-red-500 dark:text-red-400' : 'text-amber-500 dark:text-amber-400';
                 return (
                   <div 
-                    className={`flex items-start gap-2 p-3 rounded-[0.5rem] items-center ${urgentBg} border border-border last:border-b-0 last:pb-0`}
+                    className={`flex items-center gap-2 p-3 rounded-[0.5rem] ${urgentBg} border border-border last:border-b-0 last:pb-0`}
                     key={index}
                     style={{ gap: '0.5rem' }}
                   >

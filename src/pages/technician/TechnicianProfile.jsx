@@ -101,7 +101,7 @@ const TechnicianProfile = () => {
 
   if (isFetching) {
     return (
-      {/* Loading */}
+      // Loading
       <div className="flex flex-col items-center justify-center h-[60vh] gap-4 text-slate-400 dark:text-slate-500">
         <Loader2 size={40} className="animate-spin text-orange-500" />
         <span>Memuat profil teknisi...</span>
