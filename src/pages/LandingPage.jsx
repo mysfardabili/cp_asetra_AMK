@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+// Halaman depan/landing page
 import { Link } from 'react-router-dom';
 import { 
   ArrowRight, Activity, Database, AlertTriangle, 

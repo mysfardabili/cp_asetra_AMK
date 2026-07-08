@@ -1,3 +1,4 @@
+// Statistik dashboard admin
 import Asset from '../models/Asset.js';
 import Room from '../models/Room.js';
 import Repair from '../models/Repair.js';

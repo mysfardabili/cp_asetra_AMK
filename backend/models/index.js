@@ -1,3 +1,4 @@
+// Export semua model + seedDatabase
 import sequelize from '../config/database.js';
 import User from './User.js';
 import Asset from './Asset.js';

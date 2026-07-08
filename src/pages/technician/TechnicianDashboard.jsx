@@ -1,3 +1,4 @@
+// Dashboard teknisi (ringkasan tugas)
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardList, CheckCircle, AlertTriangle, CalendarDays, Zap, Loader2, X, MapPin } from 'lucide-react';

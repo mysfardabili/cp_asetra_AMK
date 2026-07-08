@@ -1,3 +1,4 @@
+// Route dashboard
 import express from 'express';
 import { getDashboardSummary, getDashboardActivities } from '../controllers/dashboardController.js';
 import { protect, authorize } from '../middleware/auth.js';

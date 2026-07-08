@@ -1,3 +1,4 @@
+// Dashboard utama admin (statistik & grafik)
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Package, AlertTriangle, ClipboardList, RefreshCw, Clock, Loader2 } from 'lucide-react';

@@ -1,3 +1,4 @@
+// Layout sidebar + header untuk halaman admin
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LayoutDashboard, Package, ClipboardList, PenTool, RefreshCw, LogOut, Search, Bell, Settings, Menu, Moon, Sun, DoorOpen, Inbox, Wrench, Activity, ArrowRightLeft } from 'lucide-react';

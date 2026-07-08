@@ -1,3 +1,4 @@
+// Route ruangan
 import express from 'express';
 import { getRooms, getRoom, createRoom, updateRoom, deleteRoom } from '../controllers/roomController.js';
 import { protect, authorize } from '../middleware/auth.js';

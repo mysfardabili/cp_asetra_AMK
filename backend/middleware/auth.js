@@ -1,3 +1,4 @@
+// JWT auth & role-based access
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 

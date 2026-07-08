@@ -1,3 +1,4 @@
+// Route notifikasi
 import express from 'express';
 import { getNotifications, markAsRead } from '../controllers/notificationController.js';
 import { protect } from '../middleware/auth.js';

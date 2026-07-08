@@ -1,3 +1,4 @@
+// Catat aktivitas user ke database
 import AuditLog from '../models/AuditLog.js';
 
 /**

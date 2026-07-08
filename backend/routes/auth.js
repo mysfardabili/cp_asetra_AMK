@@ -1,3 +1,4 @@
+// Route auth
 import express from 'express';
 import { login, getMe, refresh, logout } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';

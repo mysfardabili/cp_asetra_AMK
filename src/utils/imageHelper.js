@@ -1,3 +1,4 @@
+// Helper ambil URL gambar dari Cloudinary
 /**
  * Mengubah path gambar/file (baik path relatif dari server atau URL eksternal)
  * menjadi URL yang valid secara dinamis sesuai dengan environment API saat ini.

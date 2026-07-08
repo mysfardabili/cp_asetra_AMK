@@ -1,3 +1,4 @@
+// Layout bottom navigation untuk halaman teknisi
 import { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { LayoutDashboard, Wrench, ScanLine, History, User, Bell, LogOut, Moon, Sun } from 'lucide-react';

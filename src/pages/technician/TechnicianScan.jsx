@@ -1,3 +1,4 @@
+// Scan QR aset & lapor perbaikan
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Search, MapPin, CheckCircle2, RotateCcw, Loader2, QrCode, X, Wrench, Image as ImageIcon, Zap, ZapOff, BookOpen, ExternalLink } from 'lucide-react';

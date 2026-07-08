@@ -1,3 +1,4 @@
+// CRUD ruangan
 import { Room } from '../models/index.js';
 
 export const getRooms = async (req, res) => {

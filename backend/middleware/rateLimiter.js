@@ -1,3 +1,4 @@
+// Rate limiter API
 import rateLimit from 'express-rate-limit';
 
 /**

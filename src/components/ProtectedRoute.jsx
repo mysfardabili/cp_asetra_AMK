@@ -1,4 +1,5 @@
 import React from 'react';
+// Proteksi route berdasarkan role (admin/teknisi)
 import { Navigate } from 'react-router-dom';
 
 /**

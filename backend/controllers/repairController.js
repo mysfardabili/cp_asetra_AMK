@@ -1,3 +1,4 @@
+// CRUD perbaikan aset
 import Repair from '../models/Repair.js';
 import Asset from '../models/Asset.js';
 import Room from '../models/Room.js';

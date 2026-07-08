@@ -1,3 +1,4 @@
+// CRUD notifikasi
 import Notification from '../models/Notification.js';
 
 // @desc    Get all notifications

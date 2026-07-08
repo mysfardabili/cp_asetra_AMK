@@ -1,6 +1,5 @@
+// Validasi input request
 /**
- * Middleware untuk memvalidasi input data Asset.
- */
 export const validateAsset = (req, res, next) => {
   const { name, category, room, price, serialNumber } = req.body;
   const errors = [];

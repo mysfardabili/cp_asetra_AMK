@@ -1,3 +1,4 @@
+// Tabel daftar aset dengan search, filter & pagination
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, Search, Edit2, Trash2, QrCode, Eye, Loader2, MoreVertical } from 'lucide-react';

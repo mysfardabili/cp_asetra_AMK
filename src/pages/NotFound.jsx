@@ -1,4 +1,5 @@
 import React from 'react';
+// Halaman 404
 import { Link } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 

@@ -1,3 +1,4 @@
+// Validasi environment variables
 /**
  * validateEnv.js
  * Validasi environment variables sebelum server dimulai.
