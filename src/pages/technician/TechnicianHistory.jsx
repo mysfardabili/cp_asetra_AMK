@@ -1,5 +1,5 @@
 // Riwayat perbaikan yang sudah selesai
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, CheckCircle, Clock, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
 
@@ -12,6 +12,7 @@ const TechnicianHistory = () => {
 
   // Fetch riwayat perbaikan selesai
   useEffect(() => {
+    const fetchHistory = async () => {
       try {
         const data = await api.get('/repairs');
         const completed = data.filter(r => r.status === 'Selesai' || r.status === 'Completed');

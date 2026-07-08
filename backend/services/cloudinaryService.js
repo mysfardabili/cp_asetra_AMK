@@ -57,7 +57,7 @@ export const uploadToCloudinary = (fileBuffer, folder, options = {}, originalNam
 export const uploadFileToCloudinary = (filePath, folder, options = {}) => {
   return new Promise((resolve, reject) => {
     if (!process.env.CLOUDINARY_API_KEY || process.env.CLOUDINARY_API_KEY === 'demo') {
-      try { fs.unlinkSync(filePath); } catch (_) {}
+      try { fs.unlinkSync(filePath); } catch { /* empty */ }
       return resolve({ url: 'https://res.cloudinary.com/demo/image/upload/v1312461204/sample.jpg', publicId: 'dummy_public_id' });
     }
 
@@ -75,7 +75,7 @@ export const uploadFileToCloudinary = (filePath, folder, options = {}) => {
       { folder, resource_type: resourceType, ...extraOpts, ...options },
       (error, result) => {
         // Selalu hapus file tmp setelah proses selesai (sukses atau gagal)
-        try { fs.unlinkSync(filePath); } catch (_) {}
+        try { fs.unlinkSync(filePath); } catch { /* empty */ }
 
         if (error) {
           console.error('[Cloudinary] Upload error:', error.message);

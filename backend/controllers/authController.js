@@ -76,7 +76,7 @@ export const refresh = async (req, res) => {
     // Buat access token baru
     const newAccessToken = generateToken(user.id);
     res.json({ token: newAccessToken });
-  } catch (error) {
+  } catch {
     res.status(401).json({ message: 'Refresh token kedaluwarsa, silakan login kembali' });
   }
 };

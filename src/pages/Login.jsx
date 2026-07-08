@@ -1,7 +1,7 @@
 // Halaman login admin & teknisi
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Activity, ArrowLeft, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, Moon, Sun } from 'lucide-react';
 import { api } from '../services/api';
 
 const Login = () => {

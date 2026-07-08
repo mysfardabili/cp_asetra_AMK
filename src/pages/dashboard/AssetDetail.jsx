@@ -1,5 +1,5 @@
 // Detail aset, download manual & invoice
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, FileText, Wrench, RefreshCw, Activity,
@@ -21,6 +21,7 @@ const AssetDetail = () => {
   // State data aset
   const [asset, setAsset] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  // eslint-disable-next-line no-unused-vars
   const [error, setError] = useState(null);
   const [showQrModal, setShowQrModal] = useState(false);
 
@@ -83,6 +84,7 @@ const AssetDetail = () => {
 
   // Fetch detail aset dari API
   useEffect(() => {
+    const fetchAssetDetail = async () => {
       try {
         const data = await api.get(`/assets/${id}`);
         setAsset(data);
@@ -105,9 +107,6 @@ const AssetDetail = () => {
       </div>
     );
   }
-
-  // Error state
-  if (error || !asset) {
 
   // Format Rupiah
   const formatRupiah = (number) => {

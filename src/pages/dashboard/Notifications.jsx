@@ -1,5 +1,5 @@
 // Notifikasi & peringatan
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, AlertTriangle, CheckCircle, Package, RefreshCw, Clock, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
@@ -13,19 +13,17 @@ const Notifications = () => {
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
-  // Fetch notifikasi
-  const fetchNotifications = async () => {
-    try {
-      const data = await api.get('/notifications');
-      setNotifications(data);
-    } catch (err) {
-      console.error('Failed to fetch notifications:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const data = await api.get('/notifications');
+        setNotifications(data);
+      } catch (err) {
+        console.error('Failed to fetch notifications:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
     fetchNotifications();
   }, []);
 

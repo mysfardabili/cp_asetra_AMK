@@ -1,5 +1,5 @@
 // Form mutasi aset antar ruang
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { RefreshCw, ArrowLeft, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
@@ -40,7 +40,7 @@ const AddMutation = () => {
         const data = await api.get(`/assets/${assetId.trim()}`);
         setSourceLocation(data.room?.name || data.room || 'Gudang Alat');
         setAssetName(data.name || 'Tidak diketahui');
-      } catch (err) {
+      } catch {
         setSourceLocation('Aset tidak ditemukan');
         setAssetName('');
       }
@@ -128,6 +128,7 @@ const AddMutation = () => {
 
           {/* Nama Aset & Lokasi (otomatis) */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
+            <div className="flex flex-col gap-2 flex-1">
               <input 
                 type="text" 
                 className={`w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)] ${
@@ -152,7 +153,7 @@ const AddMutation = () => {
 
           {/* Lokasi Tujuan */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
-              {/* Spacer so it aligns with standard layout if needed, or just let target take half */}
+            <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Lokasi Tujuan</label>
               <select name="targetLocation" className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" required defaultValue="">
                 <option value="" disabled>Pilih Ruangan Tujuan</option>

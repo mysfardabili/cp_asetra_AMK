@@ -1,5 +1,5 @@
 // Daftar perbaikan aset + status
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Search, Eye, CheckCircle, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
@@ -27,6 +27,9 @@ const Repairs = () => {
 
   // Fetch ulang saat mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchRepairs();
+  }, []);
 
   // Tandai selesai perbaikan
   const handleCompleteRepair = async (id) => {

@@ -43,27 +43,26 @@ const Settings = () => {
     confirmPassword: '',
   });
 
-  const fetchProfile = async () => {
-    try {
-      const data = await api.get('/auth/me');
-      setAdminUser({
-        name: data.name || 'Admin ASETRA',
-        email: data.email || 'admin@asetra.com',
-        role: data.role || 'admin',
-        phone: data.phone || '',
-        profilePicture: data.profilePicture || '',
-        emailNewRequest: data.emailNewRequest !== undefined ? data.emailNewRequest : true,
-        emailCalibrationDue: data.emailCalibrationDue !== undefined ? data.emailCalibrationDue : true,
-        weeklyReport: data.weeklyReport !== undefined ? data.weeklyReport : false,
-      });
-    } catch (err) {
-      console.error('Failed to fetch user profile:', err);
-    } finally {
-      setIsFetching(false);
-    }
-  };
-
   useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const data = await api.get('/auth/me');
+        setAdminUser({
+          name: data.name || 'Admin ASETRA',
+          email: data.email || 'admin@asetra.com',
+          role: data.role || 'admin',
+          phone: data.phone || '',
+          profilePicture: data.profilePicture || '',
+          emailNewRequest: data.emailNewRequest !== undefined ? data.emailNewRequest : true,
+          emailCalibrationDue: data.emailCalibrationDue !== undefined ? data.emailCalibrationDue : true,
+          weeklyReport: data.weeklyReport !== undefined ? data.weeklyReport : false,
+        });
+      } catch (err) {
+        console.error('Failed to fetch user profile:', err);
+      } finally {
+        setIsFetching(false);
+      }
+    };
     fetchProfile();
   }, []);
 

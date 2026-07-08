@@ -1,5 +1,6 @@
 // Model kalibrasi aset
 import { DataTypes } from 'sequelize';
+import sequelize from '../config/database.js';
 
 const Calibration = sequelize.define('Calibration', {
   id: {

@@ -1,5 +1,5 @@
 // Daftar perbaikan yang ditugaskan ke teknisi
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, ChevronLeft, CheckCircle, AlertTriangle, MapPin, Wrench, FileText, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
@@ -18,6 +18,21 @@ const TechnicianRepairs = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [notes, setNotes] = useState('');
   const [jobStatus, setJobStatus] = useState('Completed');
+
+  const openDetail = async (item) => {
+    setSelectedItem(item);
+    setView('detail');
+
+    if (item.status === 'Pending') {
+      try {
+        await api.put(`/repairs/${item.id}`, { status: 'In Progress' });
+        setRepairs(prev => prev.map(r => r.id === item.id ? { ...r, status: 'Proses' } : r));
+        setSelectedItem(prev => ({ ...prev, status: 'Proses' }));
+      } catch (err) {
+        console.error('Failed to mark task as in progress:', err);
+      }
+    }
+  };
 
   // Fetch daftar perbaikan
   const fetchRepairs = async () => {
@@ -40,23 +55,10 @@ const TechnicianRepairs = () => {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchRepairs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const openDetail = async (item) => {
-    setSelectedItem(item);
-    setView('detail');
-
-    if (item.status === 'Pending') {
-      try {
-        const updated = await api.put(`/repairs/${item.id}`, { status: 'In Progress' });
-        setRepairs(prev => prev.map(r => r.id === item.id ? { ...r, status: 'Proses' } : r));
-        setSelectedItem(prev => ({ ...prev, status: 'Proses' }));
-      } catch (err) {
-        console.error('Failed to mark task as in progress:', err);
-      }
-    }
-  };
 
   const handleCompleteTask = async () => {
     if (!selectedItem) return;
@@ -95,8 +97,6 @@ const TechnicianRepairs = () => {
   const activeTasks = repairs.filter(r => r.status !== 'Selesai' && r.status !== 'Completed');
 
   const filteredTasks = activeTasks.filter(item => {
-    const statusLabel = getStatusLabel(item.status);
-
     if (activeFilter !== 'Semua') {
       if (activeFilter === 'Mendesak' && item.status !== 'Pending') return false;
       if (activeFilter === 'Tertunda' && item.status !== 'Pending') return false;
@@ -189,7 +189,7 @@ const TechnicianRepairs = () => {
               <button className="w-full p-4 rounded-2xl font-bold text-base border-none cursor-pointer text-center transition-all duration-200 active:scale-[0.98] font-inherit bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-[0_8px_20px_rgba(249,115,22,0.3)]" onClick={() => openDetail(item)}>Mulai Perbaikan</button>
             )}
           </div>
-        )) : (
+          ))) : (
           /* Empty state */
           <div className="text-center py-12 px-4 text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-600">
             <Search size={32} className="mb-2 opacity-50 mx-auto" />

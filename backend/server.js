@@ -100,7 +100,7 @@ const PORT = process.env.PORT || 5000;
 // Global Error Handler — catch all errors
 // ============================================
 // Global error handler — catch all unhandled errors
-app.use((err, req, res, next) => {
+app.use((err, req, res) => {
   console.error('[Global Error]', err.message);
   if (err.code === 'LIMIT_FILE_SIZE') {
     return res.status(400).json({ message: `Upload error: ${err.message}` });
@@ -123,7 +123,7 @@ const startServer = async () => {
     // Urutan tetap penting: parent (Rooms, Users) dulu, baru child (Assets, dll)
     try {
       await sequelize.query('ALTER TABLE IF EXISTS "Assets" DROP CONSTRAINT IF EXISTS "Assets_roomId_fkey";');
-    } catch (e) { /* constraint tidak ada, lanjutkan */ }
+    } catch { /* constraint tidak ada, lanjutkan */ }
 
     await User.sync({ alter: true });
     await Room.sync({ alter: true });

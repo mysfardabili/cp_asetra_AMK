@@ -1,5 +1,5 @@
 // Jadwal kalibrasi aset + modal edit
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search, Calendar, CheckCircle, AlertTriangle, Download, Loader2, Edit2, Save, X, UploadCloud } from 'lucide-react';
 import { api } from '../../services/api';
@@ -46,6 +46,7 @@ const Calibration = () => {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchCalibrations();
   }, []);
 
@@ -70,7 +71,7 @@ const Calibration = () => {
         certificateNumber: detail.certificateNumber || '',
         notes: detail.notes || '',
       });
-    } catch (err) {
+    } catch {
       setEditError('Gagal memuat data kalibrasi');
     } finally {
       setEditFetching(false);

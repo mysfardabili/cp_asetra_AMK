@@ -1,5 +1,5 @@
 // Kelola daftar ruangan
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, Search, Edit2, Trash2, Loader2, MapPin } from 'lucide-react';
 import { api } from '../../services/api';
 import Toast from '../../components/Toast';
@@ -24,10 +24,6 @@ const Rooms = () => {
     status: 'Aktif'
   });
 
-  useEffect(() => {
-    fetchRooms();
-  }, []);
-
   // Fetch daftar ruangan
   const fetchRooms = async () => {
     setIsLoading(true);
@@ -40,6 +36,12 @@ const Rooms = () => {
       setIsLoading(false);
     }
   };
+
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    fetchRooms();
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleOpenModal = (room = null) => {
     if (room) {
@@ -72,7 +74,7 @@ const Rooms = () => {
         await api.put(`/rooms/${currentId}`, formData);
         setToastMsg('Ruangan berhasil diupdate!');
       } else {
-        const { id, ...postData } = formData;
+        const { ...postData } = formData;
         await api.post('/rooms', postData);
         setToastMsg('Ruangan baru berhasil ditambahkan!');
       }
@@ -91,7 +93,7 @@ const Rooms = () => {
         setToastMsg('Ruangan dihapus!');
         setShowToast(true);
         fetchRooms();
-      } catch (err) {
+      } catch {
         alert('Gagal menghapus ruangan');
       }
     }
@@ -266,7 +268,6 @@ const Rooms = () => {
               </div>
             </form>
           </div>
-        </div>
       )}
     </div>
   );

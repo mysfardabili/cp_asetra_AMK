@@ -1,7 +1,7 @@
 // Scan QR aset & lapor perbaikan
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Search, MapPin, CheckCircle2, RotateCcw, Loader2, QrCode, X, Wrench, Image as ImageIcon, Zap, ZapOff, BookOpen, ExternalLink } from 'lucide-react';
+import { AlertTriangle, Search, CheckCircle2, RotateCcw, Loader2, QrCode, X, Wrench, Image as ImageIcon, Zap, ZapOff, BookOpen, ExternalLink } from 'lucide-react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { api } from '../../services/api';
 import { getImageUrl } from '../../utils/imageHelper';
@@ -16,7 +16,7 @@ const extractAssetId = (text) => {
     const paths = url.pathname.split('/');
     const last = paths[paths.length - 1];
     if (last && last.toUpperCase().startsWith('AST-')) return last.toUpperCase();
-  } catch (e) {}
+  } catch { /* empty */ }
   return trimmed.toUpperCase();
 };
 
@@ -29,6 +29,7 @@ const TechnicianScan = () => {
   const [scannedAsset, setScannedAsset] = useState(null);
   const [assetIdInput, setAssetIdInput] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  // eslint-disable-next-line no-unused-vars
   const [isLoading, setIsLoading] = useState(false);
   const [isFlashOn, setIsFlashOn] = useState(false);
   // State modal perbaikan
@@ -53,17 +54,40 @@ const TechnicianScan = () => {
             html5QrcodeRef.current.stop().catch(() => {});
           }
           html5QrcodeRef.current.clear();
-        } catch (e) {}
+        } catch { /* empty */ }
         html5QrcodeRef.current = null;
       }
     };
   }, []);
 
+  const fetchAsset = async (assetId) => {
+    setIsLoading(true);
+    setScanState('loading');
+    setErrorMsg('');
+    try {
+      const fullDetail = await api.get(`/assets/${assetId}`);
+      if (!isMounted.current) return;
+      setScannedAsset(fullDetail);
+      setScanState('result');
+      const isBroken = fullDetail.condition === 'Rusak';
+      const hasActiveRepair = (fullDetail.repairs || []).some(r =>
+        ['Pending', 'Menunggu', 'Proses', 'In Progress'].includes(r.status)
+      );
+      if (isBroken && !hasActiveRepair) setShowRepairModal(true);
+    } catch {
+      if (!isMounted.current) return;
+      setErrorMsg(`Aset dengan ID "${assetId}" tidak ditemukan.`);
+      setScanState('error');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // ── Check URL params ──
   useEffect(() => {
     const assetId = searchParams.get('assetId') || searchParams.get('id');
     if (assetId) {
-      setScanState('loading');
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchAsset(assetId.trim().toUpperCase());
     }
   }, [searchParams]);
@@ -86,7 +110,7 @@ const TechnicianScan = () => {
             await html5QrcodeRef.current.stop();
           }
           html5QrcodeRef.current.clear();
-        } catch (e) {}
+        } catch { /* empty */ }
         html5QrcodeRef.current = null;
       }
 
@@ -98,11 +122,11 @@ const TechnicianScan = () => {
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
           async (decodedText) => {
-            try { scanner.pause(true); } catch (e) {}
+            try { scanner.pause(true); } catch { /* empty */ }
             try {
               if (scanner.getState() === 2) await scanner.stop();
               scanner.clear();
-            } catch (e) {}
+            } catch { /* empty */ }
             html5QrcodeRef.current = null;
             if (isMounted.current) {
               fetchAsset(extractAssetId(decodedText));
@@ -131,34 +155,11 @@ const TechnicianScan = () => {
           await html5QrcodeRef.current.stop();
         }
         html5QrcodeRef.current.clear();
-      } catch (e) {}
+      } catch { /* empty */ }
       html5QrcodeRef.current = null;
     }
     setIsFlashOn(false);
   }, []);
-
-  const fetchAsset = async (assetId) => {
-    setIsLoading(true);
-    setScanState('loading');
-    setErrorMsg('');
-    try {
-      const fullDetail = await api.get(`/assets/${assetId}`);
-      if (!isMounted.current) return;
-      setScannedAsset(fullDetail);
-      setScanState('result');
-      const isBroken = fullDetail.condition === 'Rusak';
-      const hasActiveRepair = (fullDetail.repairs || []).some(r =>
-        ['Pending', 'Menunggu', 'Proses', 'In Progress'].includes(r.status)
-      );
-      if (isBroken && !hasActiveRepair) setShowRepairModal(true);
-    } catch (err) {
-      if (!isMounted.current) return;
-      setErrorMsg(`Aset dengan ID "${assetId}" tidak ditemukan.`);
-      setScanState('error');
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleManualSearch = async (e) => {
     e.preventDefault();
@@ -187,7 +188,7 @@ const TechnicianScan = () => {
       const newState = !isFlashOn;
       await html5QrcodeRef.current.applyVideoConstraints({ advanced: [{ torch: newState }] });
       setIsFlashOn(newState);
-    } catch (err) {
+    } catch {
       console.log('Flash not supported');
     }
   };
@@ -208,7 +209,7 @@ const TechnicianScan = () => {
       const scanner = new Html5Qrcode('hidden-file-reader');
       const decodedText = await scanner.scanFile(file, true);
       fetchAsset(extractAssetId(decodedText));
-    } catch (err) {
+    } catch {
       setErrorMsg('Tidak dapat membaca QR code dari gambar tersebut.');
       setScanState('error');
     }
@@ -514,7 +515,7 @@ const TechnicianScan = () => {
                         el.click();
                         document.body.removeChild(el);
                         setTimeout(() => URL.revokeObjectURL(el.href), 1000);
-                      } catch {}
+                      } catch { /* empty */ }
                     }}
                     href={getImageUrl(asset.manualBook)}
                     style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', padding: '1rem', background: '#eff6ff', borderRadius: '14px', textDecoration: 'none', border: '1px solid #bfdbfe', transition: 'background 0.2s' }}

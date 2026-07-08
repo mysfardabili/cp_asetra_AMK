@@ -1,5 +1,5 @@
 // Dashboard teknisi (ringkasan tugas)
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardList, CheckCircle, AlertTriangle, CalendarDays, Zap, Loader2, X, MapPin } from 'lucide-react';
 import { api } from '../../services/api';
@@ -21,14 +21,16 @@ const TechnicianDashboard = () => {
   const [isUrgentBannerDismissed, setIsUrgentBannerDismissed] = useState(false);
 
   // Ambil nama user dari localStorage
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
       try {
+        const savedUser = localStorage.getItem('user');
         const u = JSON.parse(savedUser);
         if (u.name) setUserName(u.name);
       } catch (err) {
         console.error(err);
       }
-    }
+  /* eslint-enable react-hooks/set-state-in-effect */
 
     const fetchData = async () => {
       try {
@@ -64,7 +66,6 @@ const TechnicianDashboard = () => {
 
   if (isLoading) {
     return (
-      {/* Loading */}
       <div className="flex flex-col items-center justify-center h-[60vh] gap-4 text-slate-400 dark:text-slate-500">
         <Loader2 size={40} className="spin text-orange-500" />
         <span>Memuat dashboard teknisi...</span>

@@ -1,10 +1,9 @@
 // Input autocomplete cari aset
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { api } from '../services/api';
 
 const AssetAutocomplete = ({ value, onChange, placeholder, className, required, name }) => {
   const [assets, setAssets] = useState([]);
-  const [filteredAssets, setFilteredAssets] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef(null);
 
@@ -21,23 +20,13 @@ const AssetAutocomplete = ({ value, onChange, placeholder, className, required, 
     fetchAssets();
   }, []);
 
-  useEffect(() => {
-    // Filter assets when value changes or field is focused
-    if (isOpen) {
-      const lowerVal = (value || '').toLowerCase();
-      // Require at least 1 character to show suggestions
-      if (lowerVal.length > 0) {
-        const filtered = assets.filter(a => 
-          a.id.toLowerCase().includes(lowerVal) || 
-          a.name.toLowerCase().includes(lowerVal)
-        );
-        setFilteredAssets(filtered.slice(0, 8)); // show top 8 suggestions
-      } else {
-        setFilteredAssets([]);
-      }
-    } else {
-      setFilteredAssets([]);
-    }
+  const filteredAssets = useMemo(() => {
+    if (!isOpen) return [];
+    const lowerVal = (value || '').toLowerCase();
+    if (lowerVal.length === 0) return [];
+    return assets
+      .filter(a => a.id.toLowerCase().includes(lowerVal) || a.name.toLowerCase().includes(lowerVal))
+      .slice(0, 8);
   }, [value, assets, isOpen]);
 
   useEffect(() => {

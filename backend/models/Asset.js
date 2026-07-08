@@ -1,5 +1,6 @@
 // Model aset (inventaris)
 import { DataTypes } from 'sequelize';
+import sequelize from '../config/database.js';
 
 const Asset = sequelize.define('Asset', {
   id: {

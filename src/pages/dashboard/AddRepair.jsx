@@ -20,7 +20,7 @@ const extractAssetId = (text) => {
     if (last && last.toUpperCase().startsWith('AST-')) {
       return last.toUpperCase();
     }
-  } catch (e) {
+  } catch {
     // Bukan URL, gunakan teks mentah
   }
   return trimmed.toUpperCase();

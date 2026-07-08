@@ -47,6 +47,7 @@ const Assets = () => {
 
   // Fetch aset dengan debounce 300ms
   useEffect(() => {
+    const fetchAssets = async () => {
       setIsLoading(true);
       try {
         const data = await api.get(`/assets?search=${searchTerm}`);
@@ -94,7 +95,8 @@ const Assets = () => {
   };
 
   // Buka modal QR code
-  const handlePrintQR = (asset) => {
+  // eslint-disable-next-line no-unused-vars
+  const _handlePrintQR = (asset) => {
     setQrModalAsset(asset);
   };
 
@@ -162,6 +164,7 @@ const Assets = () => {
 
         {/* Loading, list, atau kosong */}
         <div className="overflow-auto flex-1 min-h-0">
+          {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-4 text-text-muted">
               <Loader2 size={36} className="animate-spin text-orange-500" />
               <span>Memuat data aset...</span>

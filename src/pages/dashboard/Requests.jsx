@@ -1,7 +1,7 @@
 // Daftar request/pengajuan aset
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, Eye, Edit, Check, X, Loader2 } from 'lucide-react';
+import { Plus, Search, Check, X, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
 import Toast from '../../components/Toast';
 import Pagination from '../../components/Pagination';
@@ -27,6 +27,7 @@ const Requests = () => {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchRequests();
   }, []);
 

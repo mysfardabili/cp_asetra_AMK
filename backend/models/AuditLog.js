@@ -1,5 +1,6 @@
 // Model log aktivitas
 import { DataTypes } from 'sequelize';
+import sequelize from '../config/database.js';
 
 const AuditLog = sequelize.define('AuditLog', {
   id: {

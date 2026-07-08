@@ -71,7 +71,7 @@ const seedDatabase = async () => {
       allRooms.forEach(r => { roomByName[r.name] = r.id; });
 
       // Seed Assets — gunakan roomId (UUID) bukan string nama ruangan
-      const assets = await Asset.bulkCreate([
+      await Asset.bulkCreate([
         {
           id: 'AST-001',
         name: 'USG Machine Voluson E8',

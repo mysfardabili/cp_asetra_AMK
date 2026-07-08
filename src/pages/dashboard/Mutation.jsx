@@ -1,5 +1,5 @@
 // Daftar mutasi/pindah ruang aset
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { RefreshCw, Search, Eye, Check, X, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
@@ -26,6 +26,7 @@ const Mutation = () => {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchMutations();
   }, []);
 
