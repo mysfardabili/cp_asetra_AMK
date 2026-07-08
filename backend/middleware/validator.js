@@ -1,5 +1,7 @@
 // Validasi input request
 /**
+ * Validasi input data aset (nama, kategori, ruangan, harga, nomor seri).
+ */
 export const validateAsset = (req, res, next) => {
   const { name, category, room, price, serialNumber } = req.body;
   const errors = [];

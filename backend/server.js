@@ -99,6 +99,7 @@ const PORT = process.env.PORT || 5000;
 // ============================================
 // Global Error Handler — catch all errors
 // ============================================
+// Global error handler — catch all unhandled errors
 app.use((err, req, res, next) => {
   console.error('[Global Error]', err.message);
   if (err.code === 'LIMIT_FILE_SIZE') {
@@ -110,6 +111,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: err.message || 'Terjadi kesalahan internal server' });
 });
 
+// Inisialisasi database & jalankan server
 const startServer = async () => {
   try {
     console.log('Menghubungkan ke database PostgreSQL (Supabase)...');

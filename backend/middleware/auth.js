@@ -2,6 +2,10 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
+/**
+ * Verifikasi JWT token dari header Authorization.
+ * Middleware ini akan menambahkan req.user jika token valid.
+ */
 const protect = async (req, res, next) => {
   let token;
 
@@ -33,6 +37,10 @@ const protect = async (req, res, next) => {
   }
 };
 
+/**
+ * Batasi akses berdasarkan role user.
+ * @param  {...string} roles  Daftar role yang diizinkan (contoh: 'admin', 'technician')
+ */
 const authorize = (...roles) => {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {

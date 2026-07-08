@@ -1,6 +1,9 @@
 // CRUD ruangan
 import { Room } from '../models/index.js';
 
+// @desc    Get all rooms
+// @route   GET /api/rooms
+// @access  Private (admin/technician)
 export const getRooms = async (req, res) => {
   try {
     const rooms = await Room.findAll({
@@ -12,6 +15,9 @@ export const getRooms = async (req, res) => {
   }
 };
 
+// @desc    Get single room by ID
+// @route   GET /api/rooms/:id
+// @access  Private (admin/technician)
 export const getRoom = async (req, res) => {
   try {
     const room = await Room.findByPk(req.params.id);
@@ -22,6 +28,9 @@ export const getRoom = async (req, res) => {
   }
 };
 
+// @desc    Create a room
+// @route   POST /api/rooms
+// @access  Private (admin)
 export const createRoom = async (req, res) => {
   try {
     const newRoom = await Room.create(req.body);
@@ -34,6 +43,9 @@ export const createRoom = async (req, res) => {
   }
 };
 
+// @desc    Update a room
+// @route   PUT /api/rooms/:id
+// @access  Private (admin)
 export const updateRoom = async (req, res) => {
   try {
     const room = await Room.findByPk(req.params.id);
@@ -46,6 +58,9 @@ export const updateRoom = async (req, res) => {
   }
 };
 
+// @desc    Delete a room
+// @route   DELETE /api/rooms/:id
+// @access  Private (admin)
 export const deleteRoom = async (req, res) => {
   try {
     const room = await Room.findByPk(req.params.id);

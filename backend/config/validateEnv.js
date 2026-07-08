@@ -19,6 +19,9 @@ const RECOMMENDED_PROD_VARS = [
   { key: 'ALLOWED_ORIGINS', hint: 'Domain frontend yang diizinkan CORS, contoh: https://asetra.com' },
 ];
 
+/**
+ * Validasi environment variables wajib, berhentikan server jika ada yang kurang.
+ */
 export const validateEnv = () => {
   const missing = [];
 

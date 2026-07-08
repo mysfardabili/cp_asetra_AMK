@@ -2,6 +2,15 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+/**
+ * Kirim email notifikasi via SMTP atau mock console jika SMTP tidak dikonfigurasi.
+ * @param {Object} options
+ * @param {string} options.to       Alamat email tujuan
+ * @param {string} options.subject  Subjek email
+ * @param {string} options.text     Isi email (plain text)
+ * @param {string} [options.html]   Isi email (HTML, opsional)
+ * @returns {Promise<boolean>}
+ */
 export const sendEmail = async ({ to, subject, text, html }) => {
   const smtpConfigured = 
     process.env.SMTP_HOST && 
