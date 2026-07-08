@@ -99,13 +99,15 @@ const AssetDetail = () => {
   // Loading state
   if (isLoading) {
     return (
-      <div style={{ padding: '2rem', textAlign: 'center', color: '#ef4444' }}>
-        <h3>Gagal Memuat Detail Aset</h3>
-        <p>{error || 'Aset tidak ditemukan'}</p>
-        <button onClick={() => navigate(-1)} className="bg-orange-500 text-white px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-orange-600 transition-colors disabled:opacity-70" style={{ margin: '1rem auto' }}>Kembali</button>
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-4 text-text-muted">
+        <Loader2 size={40} className="animate-spin" color="#f97316" />
+        <span>Memuat detail aset...</span>
       </div>
     );
   }
+
+  // Error state
+  if (error || !asset) {
 
   // Format Rupiah
   const formatRupiah = (number) => {
