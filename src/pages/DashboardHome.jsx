@@ -6,12 +6,15 @@ import { api } from '../services/api';
 import Toast from '../components/Toast';
 
 const DashboardHome = () => {
+  // State notifikasi toast
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
+  // State data dashboard
   const [stats, setStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Fetch data statistik dari API
   useEffect(() => {
     const fetchStats = async () => {
       try {
@@ -27,11 +30,13 @@ const DashboardHome = () => {
     fetchStats();
   }, []);
 
+  // Tampilkan toast notifikasi
   const handleActionClick = (msg) => {
     setToastMsg(msg);
     setShowToast(true);
   };
 
+  // Setujui request/mutasi
   const handleApprove = async (item) => {
     try {
       if (item.type === 'request') {
@@ -49,6 +54,7 @@ const DashboardHome = () => {
     }
   };
 
+  // Loading state
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
@@ -58,6 +64,7 @@ const DashboardHome = () => {
     );
   }
 
+  // Error state
   if (error) {
     return (
       <div style={{ padding: '2rem', textAlign: 'center', color: '#ef4444' }}>
@@ -68,6 +75,7 @@ const DashboardHome = () => {
     );
   }
 
+  // Data summary & distribusi
   const summary = stats?.summary || { totalAssets: 0, activeRepairs: 0, pendingRequests: 0, mutationsThisMonth: 0 };
   const cond = stats?.conditionDistribution || { baik: 0, perbaikan: 0, rusak: 0 };
   const roomStats = stats?.roomDistribution || [];
@@ -78,6 +86,7 @@ const DashboardHome = () => {
   ];
   const recentActivities = stats?.recentActivities || [];
 
+  // Hitung persentase kondisi aset
   const condTotal = cond.baik + cond.perbaikan + cond.rusak;
   const baikPct = condTotal > 0 ? Math.round((cond.baik / condTotal) * 100) : 0;
   const perbaikanPct = condTotal > 0 ? Math.round((cond.perbaikan / condTotal) * 100) : 0;
@@ -87,6 +96,7 @@ const DashboardHome = () => {
     <div className="flex flex-col gap-8">
       {showToast && <Toast message={toastMsg} onClose={() => setShowToast(false)} />}
       
+      {/* Hero selamat datang */}
       <section className="bg-gradient-to-r from-orange-600 to-orange-900 rounded-custom-lg p-10 text-white flex justify-between items-center relative overflow-hidden shadow-custom-md max-md:p-6">
         <div className="max-w-[60%] z-10 max-md:max-w-full">
           <h2 className="text-4xl font-bold mb-2 max-md:text-2xl">Selamat Datang, Admin</h2>
@@ -96,6 +106,7 @@ const DashboardHome = () => {
         <img src="/doctor-hero.png" alt="Doctor" className="absolute right-8 bottom-0 h-full object-contain z-0 pointer-events-none max-md:opacity-15 max-md:-right-8" />
       </section>
 
+      {/* Tombol aksi cepat */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Link to="/dashboard/assets/add" className="bg-surface border border-border rounded-custom-md p-4 flex items-center justify-center gap-3 font-semibold text-text-main transition-all shadow-custom-sm no-underline hover:-translate-y-[2px] hover:shadow-custom-md hover:border-orange-500 hover:text-orange-600">
           <div className="bg-orange-50 text-orange-500 p-2 rounded-custom-md flex"><Package size={20} /></div>
@@ -115,6 +126,7 @@ const DashboardHome = () => {
         </Link>
       </section>
 
+      {/* Kartu statistik */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="bg-surface rounded-custom-lg p-6 flex items-center gap-4 border border-border shadow-custom-sm hover:-translate-y-[3px] hover:shadow-custom-md transition-all duration-200">
           <div className="bg-blue-100 text-indigo-600 dark:bg-blue-900/20 dark:text-indigo-400 w-12 h-12 rounded-custom-md flex items-center justify-center shrink-0">
@@ -157,8 +169,10 @@ const DashboardHome = () => {
         </div>
       </section>
 
+      {/* Grafik kondisi & aktivitas */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
+        {/* Grafik kondisi aset */}
         <div className="bg-surface rounded-custom-lg p-6 border border-border shadow-custom-sm flex flex-col h-full">
           <div className="text-lg font-semibold text-text-main mb-6">
             <span>Kondisi Aset Saat Ini</span>
@@ -279,8 +293,10 @@ const DashboardHome = () => {
         </div>
       </section>
 
+      {/* Kalibrasi, persetujuan, aset per ruangan */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
         
+        {/* Kalibrasi mendekat */}
         <div className="bg-surface rounded-custom-lg p-6 border border-border shadow-custom-sm">
           <div className="text-lg font-semibold text-text-main mb-6 flex justify-between items-center">
             <span>Kalibrasi Mendekat</span>
@@ -323,6 +339,7 @@ const DashboardHome = () => {
           </div>
         </div>
 
+        {/* Menunggu persetujuan */}
         <div className="bg-surface rounded-custom-lg p-6 border border-border shadow-custom-sm">
           <div className="text-lg font-semibold text-text-main mb-6 flex justify-between items-center">
             <span>Menunggu Persetujuan</span>
@@ -347,6 +364,7 @@ const DashboardHome = () => {
           </div>
         </div>
 
+        {/* Aset per ruangan */}
         <div className="bg-surface rounded-custom-lg p-6 border border-border shadow-custom-sm">
           <div className="text-lg font-semibold text-text-main mb-6 flex justify-between items-center">
             <span>Aset per Ruangan</span>

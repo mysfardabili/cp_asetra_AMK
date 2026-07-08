@@ -9,13 +9,16 @@ import {
 } from 'lucide-react';
 
 const LandingPage = () => {
+  // State FAQ accordion
   const [activeFaq, setActiveFaq] = useState(null);
+  // State dark mode dari localStorage
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem('theme');
     if (saved) return saved === 'dark';
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
+  // Terapkan tema ke body & localStorage
   useEffect(() => {
     if (isDark) {
       document.body.classList.add('dark');
@@ -26,6 +29,7 @@ const LandingPage = () => {
     }
   }, [isDark]);
 
+  // Data FAQ
   const faqs = [
     {
       question: "Apa manfaat utama dari sistem ini?",
@@ -44,7 +48,7 @@ const LandingPage = () => {
   return (
     <div className="font-jakarta text-stone-900 dark:text-slate-100 bg-white dark:bg-slate-900 min-h-screen overflow-x-hidden leading-relaxed">
       
-      {/* Container for Top Nav and Hero */}
+      {/* Container navbar & hero */}
       <div className="max-w-[1200px] mx-auto px-8">
         
         {/* Navbar */}
@@ -77,7 +81,7 @@ const LandingPage = () => {
           </div>
         </nav>
 
-        {/* Hero Section */}
+        {/* Hero section */}
         <section id="beranda" className="py-10 pb-16 md:py-16 md:pb-24 flex items-center justify-between gap-16">
           <div className="flex-1">
             <div className="inline-block bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 px-4 py-[6px] rounded-[20px] text-sm font-bold mb-6">Sistem Informasi Manajemen Aset Rumah Sakit</div>
@@ -105,7 +109,7 @@ const LandingPage = () => {
 
       </div>
 
-      {/* Fitur Utama */}
+      {/* Section fitur utama */}
       <section id="fitur" className="bg-stone-50 dark:bg-slate-800 py-24 border-t border-stone-100 dark:border-slate-700">
         <div className="max-w-[1200px] mx-auto px-8">
           <div className="text-center mb-16">
@@ -149,7 +153,7 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* Image Banner */}
+      {/* Banner gambar */}
       <div className="py-16 bg-slate-50 dark:bg-slate-800/50">
         <div className="text-center mb-8">
           <h2 className="text-[1.8rem] font-extrabold">Informasi Aset Lebih Akurat</h2>
@@ -160,7 +164,7 @@ const LandingPage = () => {
         </div>
       </div>
 
-      {/* Cara Kerja */}
+      {/* Section cara kerja */}
       <section id="tentang" className="py-20 bg-orange-50 dark:bg-slate-800/30">
         <div className="max-w-[1200px] mx-auto px-8">
           <div className="text-center mb-16">
@@ -205,7 +209,7 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* Akses & Komparasi */}
+      {/* Section akses & komparasi */}
       <section className="bg-orange-50 dark:bg-slate-800/30 py-20 text-center">
         <div className="max-w-[1200px] mx-auto px-8">
           <div className="text-center mb-12">
@@ -259,7 +263,7 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* FAQ */}
+      {/* Section FAQ */}
       <section id="faq" className="py-20 bg-orange-50 dark:bg-slate-800/30 pb-32">
         <div className="max-w-[1200px] mx-auto px-8">
           <div className="text-center mb-16">
@@ -294,10 +298,10 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* Footer / CTA Area */}
+      {/* Section footer / CTA */}
       <section id="kontak" className="bg-orange-50 dark:bg-slate-800/30">
         
-        {/* Floating CTA Banner */}
+        {/* CTA banner */}
         <div className="max-w-[1200px] mx-auto px-8 relative">
           <div className="flex flex-col md:flex-row items-center justify-between max-w-[1200px] mx-auto bg-white dark:bg-slate-700 rounded-3xl px-8 md:pl-16 shadow-[0_20px_40px_rgba(0,0,0,0.05)] dark:shadow-[0_20px_40px_rgba(0,0,0,0.3)] md:translate-y-[-50px] overflow-hidden">
             <div className="flex-1 py-8 md:py-16 md:pr-16">
@@ -311,7 +315,7 @@ const LandingPage = () => {
           </div>
         </div>
 
-        {/* Real Footer Links */}
+        {/* Footer links */}
         <footer className="max-w-[1200px] mx-auto p-8 flex flex-col md:flex-row justify-between border-t border-orange-200 dark:border-slate-600 mt-8 gap-8">
           <div className="flex-1">
             <img src="/asetra-oren.png" alt="ASETRA" className="h-[30px] mb-6" />
@@ -351,7 +355,7 @@ const LandingPage = () => {
   );
 };
 
-// Helper internal icons to avoid cluttering imports
+// Icon inline (Wrench & Bell) untuk hindari import tambahan
 const WrenchIcon = ({size=24, color="currentColor"}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>;
 const BellIcon = ({size=24, color="currentColor"}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>;
 

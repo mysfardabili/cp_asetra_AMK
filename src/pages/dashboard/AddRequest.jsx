@@ -1,3 +1,4 @@
+// Form pengajuan aset baru
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Save, Paperclip, ArrowLeft, Loader2 } from 'lucide-react';
@@ -6,10 +7,12 @@ import Toast from '../../components/Toast';
 
 const AddRequest = () => {
   const navigate = useNavigate();
+  // State form
   const [isLoading, setIsLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  // Submit pengajuan baru
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);

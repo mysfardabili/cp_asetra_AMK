@@ -11,21 +11,26 @@ import { getImageUrl } from '../../utils/imageHelper';
 import { api } from '../../services/api';
 
 const AssetDetail = () => {
+  // Ambil ID aset dari URL
   const { id } = useParams();
   const navigate = useNavigate();
+  // State tab & UI
   const [activeTab, setActiveTab] = useState('info');
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
+  // State data aset
   const [asset, setAsset] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showQrModal, setShowQrModal] = useState(false);
 
+  // Tampilkan toast
   const showNotification = (msg) => {
     setToastMsg(msg);
     setShowToast(true);
   };
 
+  // Download file via backend proxy
   const handleDownload = async (url, type) => {
     if (!url) {
       showNotification(`File ${type} tidak tersedia untuk aset ini.`);
@@ -67,6 +72,7 @@ const AssetDetail = () => {
     }
   };
 
+  // Cetak label QR
   const handlePrint = () => {
     const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(window.location.origin + '/technician/scan?assetId=' + asset.id);
     const printWindow = window.open('', '_blank');
@@ -75,8 +81,8 @@ const AssetDetail = () => {
     printWindow.document.close();
   };
 
+  // Fetch detail aset dari API
   useEffect(() => {
-    const fetchAssetDetail = async () => {
       try {
         const data = await api.get(`/assets/${id}`);
         setAsset(data);
@@ -90,16 +96,8 @@ const AssetDetail = () => {
     fetchAssetDetail();
   }, [id]);
 
+  // Loading state
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[60vh] gap-4 text-text-muted">
-        <Loader2 size={40} className="animate-spin" color="#f97316" />
-        <span>Memuat detail aset...</span>
-      </div>
-    );
-  }
-
-  if (error || !asset) {
     return (
       <div style={{ padding: '2rem', textAlign: 'center', color: '#ef4444' }}>
         <h3>Gagal Memuat Detail Aset</h3>
@@ -109,10 +107,12 @@ const AssetDetail = () => {
     );
   }
 
+  // Format Rupiah
   const formatRupiah = (number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
   };
 
+  // Format riwayat mutasi
   const mutationHistory = (asset.mutations || []).map(m => ({
     id: m.id,
     date: new Date(m.date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
@@ -121,6 +121,7 @@ const AssetDetail = () => {
     by: m.requesterName,
   }));
 
+  // Format riwayat perbaikan
   const repairHistory = (asset.repairs || []).map(r => ({
     id: r.id,
     date: new Date(r.date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
@@ -129,6 +130,7 @@ const AssetDetail = () => {
     status: r.status === 'Selesai' || r.status === 'Completed' ? 'Selesai' : r.status === 'Proses' || r.status === 'In Progress' ? 'Diproses' : 'Menunggu',
   }));
 
+  // Format riwayat kalibrasi
   const calibrationHistory = (asset.calibrations || []).map(c => ({
     id: c.id,
     date: c.calibrationDate ? new Date(c.calibrationDate).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Menunggu',
