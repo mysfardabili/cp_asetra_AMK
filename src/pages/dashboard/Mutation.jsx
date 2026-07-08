@@ -6,12 +6,14 @@ import { api } from '../../services/api';
 import Toast from '../../components/Toast';
 
 const Mutation = () => {
+  // State search & data
   const [searchTerm, setSearchTerm] = useState('');
   const [mutations, setMutations] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
+  // Fetch data mutasi
   const fetchMutations = async () => {
     try {
       const data = await api.get('/mutations');

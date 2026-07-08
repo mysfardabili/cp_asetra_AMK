@@ -1,5 +1,5 @@
+// Model ruangan
 import { DataTypes } from 'sequelize';
-import sequelize from '../config/database.js';
 
 const Room = sequelize.define('Room', {
   id: {

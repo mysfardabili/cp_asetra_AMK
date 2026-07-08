@@ -6,12 +6,14 @@ import { api } from '../../services/api';
 import Toast from '../../components/Toast';
 
 const Repairs = () => {
+  // State search & data
   const [searchTerm, setSearchTerm] = useState('');
   const [repairs, setRepairs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
+  // Fetch data perbaikan
   const fetchRepairs = async () => {
     try {
       const data = await api.get('/repairs');
@@ -23,10 +25,10 @@ const Repairs = () => {
     }
   };
 
+  // Fetch ulang saat mount
   useEffect(() => {
-    fetchRepairs();
-  }, []);
 
+  // Tandai selesai perbaikan
   const handleCompleteRepair = async (id) => {
     try {
       await api.put(`/repairs/${id}`, { status: 'Selesai', notes: 'Perbaikan diselesaikan oleh Admin.' });

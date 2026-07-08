@@ -5,11 +5,13 @@ import { api } from '../../services/api';
 import Toast from '../../components/Toast';
 
 const Rooms = () => {
+  // State list & UI
   const [rooms, setRooms] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
+  // State modal form
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [currentId, setCurrentId] = useState('');
@@ -26,6 +28,7 @@ const Rooms = () => {
     fetchRooms();
   }, []);
 
+  // Fetch daftar ruangan
   const fetchRooms = async () => {
     setIsLoading(true);
     try {

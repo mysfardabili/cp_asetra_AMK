@@ -1,5 +1,5 @@
+// Model mutasi aset
 import { DataTypes } from 'sequelize';
-import sequelize from '../config/database.js';
 
 const Mutation = sequelize.define('Mutation', {
   id: {

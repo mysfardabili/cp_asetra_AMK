@@ -8,6 +8,7 @@ import AssetAutocomplete from '../../components/AssetAutocomplete';
 
 const AddCalibration = () => {
   const navigate = useNavigate();
+  // State form
   const [fileName, setFileName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
@@ -15,6 +16,7 @@ const AddCalibration = () => {
   const [selectedVendor, setSelectedVendor] = useState('');
   const [assetId, setAssetId] = useState('');
 
+  // Submit form kalibrasi
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!assetId) {

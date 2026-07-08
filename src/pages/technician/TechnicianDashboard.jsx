@@ -6,6 +6,7 @@ import { api } from '../../services/api';
 
 const TechnicianDashboard = () => {
   const navigate = useNavigate();
+  // State user & statistik
   const [userName, setUserName] = useState('Teknisi');
   const [stats, setStats] = useState({
     pending: 0,
@@ -14,13 +15,13 @@ const TechnicianDashboard = () => {
     urgentItem: null,
   });
   const [isLoading, setIsLoading] = useState(true);
+  // State modal & banner
   const [showCalibrationModal, setShowCalibrationModal] = useState(false);
   const [calibrationItems, setCalibrationItems] = useState([]);
   const [isUrgentBannerDismissed, setIsUrgentBannerDismissed] = useState(false);
 
+  // Ambil nama user dari localStorage
   useEffect(() => {
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
       try {
         const u = JSON.parse(savedUser);
         if (u.name) setUserName(u.name);

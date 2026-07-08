@@ -8,6 +8,7 @@ import AssetAutocomplete from '../../components/AssetAutocomplete';
 
 const AddMutation = () => {
   const navigate = useNavigate();
+  // State form
   const [assetId, setAssetId] = useState('');
   const [assetName, setAssetName] = useState('');
   const [sourceLocation, setSourceLocation] = useState('');

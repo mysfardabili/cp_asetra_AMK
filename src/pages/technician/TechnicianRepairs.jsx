@@ -7,6 +7,7 @@ import Toast from '../../components/Toast';
 
 const TechnicianRepairs = () => {
   const [searchParams] = useSearchParams();
+  // State list & detail
   const [view, setView] = useState('list');
   const [repairs, setRepairs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -18,6 +19,7 @@ const TechnicianRepairs = () => {
   const [notes, setNotes] = useState('');
   const [jobStatus, setJobStatus] = useState('Completed');
 
+  // Fetch daftar perbaikan
   const fetchRepairs = async () => {
     try {
       const data = await api.get('/repairs');

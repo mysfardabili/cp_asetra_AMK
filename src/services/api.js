@@ -16,12 +16,14 @@ const getHeaders = () => {
  * Handle 401 Unauthorized globally:
  * Token expired atau tidak valid → hapus data dan redirect ke /login
  */
+// Interceptor 401 — redirect ke login
 const handleUnauthorized = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
   window.location.href = '/login';
 };
 
+// Parse response API
 const handleResponse = async (response) => {
   if (response.status === 401) {
     handleUnauthorized();
@@ -38,6 +40,7 @@ const handleResponse = async (response) => {
   return response.json();
 };
 
+// Export fungsi API
 export const api = {
   get: async (endpoint) => {
     const response = await fetch(`${API_BASE}${endpoint}`, {

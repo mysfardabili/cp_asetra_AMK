@@ -9,6 +9,7 @@ import AssetAutocomplete from '../../components/AssetAutocomplete';
 const EditCalibration = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  // State form
   const [fileName, setFileName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingFetch, setIsLoadingFetch] = useState(true);
@@ -25,8 +26,8 @@ const EditCalibration = () => {
     notes: '',
   });
 
+  // Fetch data & rooms
   useEffect(() => {
-    const fetchData = async () => {
       try {
         const cal = await api.get(`/calibrations/${id}`);
         const predefinedVendors = ['BPFK (Balai Pengamanan Fasilitas Kesehatan)', 'PT Indofarma Global Medika', 'PT Global Nuansa Nusantara', 'Teknisi Internal RS'];

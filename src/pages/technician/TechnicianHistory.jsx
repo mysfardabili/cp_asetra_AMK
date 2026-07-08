@@ -4,13 +4,14 @@ import { Search, CheckCircle, Clock, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
 
 const TechnicianHistory = () => {
+  // State filter & data
   const [activeFilter, setActiveFilter] = useState('Minggu Ini');
   const [history, setHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
+  // Fetch riwayat perbaikan selesai
   useEffect(() => {
-    const fetchHistory = async () => {
       try {
         const data = await api.get('/repairs');
         const completed = data.filter(r => r.status === 'Selesai' || r.status === 'Completed');

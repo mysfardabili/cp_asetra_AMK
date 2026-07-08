@@ -1,3 +1,4 @@
+// Pengaturan akun admin (profil, password, preferensi)
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Save, User, Shield, BellRing, Loader2, Edit2, ArrowLeft, Phone, Mail, Camera } from 'lucide-react';
@@ -6,6 +7,7 @@ import Toast from '../../components/Toast';
 import { getImageUrl } from '../../utils/imageHelper';
 
 const Settings = () => {
+  // State tab & params
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('tab') || '';
   const [activeTab, setActiveTab] = useState(tabParam);
@@ -20,6 +22,7 @@ const Settings = () => {
   const [toastMsg, setToastMsg] = useState('Pengaturan berhasil disimpan!');
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
+  // State edit profil
   const [isEditing, setIsEditing] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
 

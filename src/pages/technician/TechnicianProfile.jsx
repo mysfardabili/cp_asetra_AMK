@@ -8,6 +8,7 @@ import { getImageUrl } from '../../utils/imageHelper';
 
 const TechnicianProfile = () => {
   const navigate = useNavigate();
+  // State data user
   const [techUser, setTechUser] = useState({
     name: 'Teknisi',
     email: 'teknisi@amk.com',
@@ -16,6 +17,7 @@ const TechnicianProfile = () => {
     profilePicture: ''
   });
 
+  // State edit & loading
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);

@@ -6,6 +6,7 @@ import { Html5Qrcode } from 'html5-qrcode';
 import { api } from '../../services/api';
 import { getImageUrl } from '../../utils/imageHelper';
 
+// Ekstrak ID aset dari teks QR
 const extractAssetId = (text) => {
   const trimmed = text.trim();
   try {
@@ -20,14 +21,17 @@ const extractAssetId = (text) => {
 };
 
 const TechnicianScan = () => {
+  // State kamera & hasil scan
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [scanState, setScanState] = useState('camera'); // Start langsung di mode kamera
+  const [scanState, setScanState] = useState('camera');
+  // State aset hasil scan
   const [scannedAsset, setScannedAsset] = useState(null);
   const [assetIdInput, setAssetIdInput] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isFlashOn, setIsFlashOn] = useState(false);
+  // State modal perbaikan
   const [showRepairModal, setShowRepairModal] = useState(false);
   const [repairDescription, setRepairDescription] = useState('');
   const [repairPriority, setRepairPriority] = useState('sedang');

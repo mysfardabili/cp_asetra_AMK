@@ -8,13 +8,16 @@ import Toast from '../../components/Toast';
 const STATUS_FILTERS = ['Semua', 'Aman', 'Akan Datang', 'Kadaluarsa', 'Gagal Uji'];
 
 const Calibration = () => {
+  // State search & filter
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('Semua');
   const [calibrations, setCalibrations] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  // State UI
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [editTarget, setEditTarget] = useState(null);
+  // State form edit
   const [editLoading, setEditLoading] = useState(false);
   const [editFetching, setEditFetching] = useState(false);
   const [editData, setEditData] = useState({

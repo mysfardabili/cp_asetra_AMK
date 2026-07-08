@@ -7,11 +7,13 @@ import Toast from '../../components/Toast';
 
 const TechnicianNotifications = () => {
   const navigate = useNavigate();
+  // State data
   const [notifications, setNotifications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
+  // Fetch notifikasi dari API
   const fetchNotifications = async () => {
     try {
       const data = await api.get('/notifications');
