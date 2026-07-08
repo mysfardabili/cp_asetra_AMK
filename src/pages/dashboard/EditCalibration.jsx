@@ -107,7 +107,9 @@ const EditCalibration = () => {
 
   return (
     <div className="flex flex-col gap-6 h-full">
+      {/* Toast notification */}
       {showToast && <Toast message="Data kalibrasi berhasil diperbarui!" onClose={() => setShowToast(false)} />}
+      {/* Header with back button */}
       <div className="flex items-center gap-4">
         <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 p-2.5 rounded-custom-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-all flex items-center justify-center shrink-0" onClick={() => navigate(-1)}>
           <ArrowLeft size={20} />
@@ -115,7 +117,9 @@ const EditCalibration = () => {
         <h1 className="text-2xl font-bold text-text-main m-0 leading-tight">Edit Data Kalibrasi ({id})</h1>
       </div>
 
+      {/* Form card */}
       <div className="bg-surface p-8 rounded-xl shadow-custom-sm border border-border max-w-[800px]">
+        {/* Error message */}
         {errorMsg && (
           <div className="text-red-500 bg-red-100 p-3 rounded-[10px] mb-6 text-[0.9rem] font-medium">
             {errorMsg}
@@ -123,6 +127,7 @@ const EditCalibration = () => {
         )}
 
         <form onSubmit={handleSubmit}>
+          {/* Pilih Aset */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Pilih Aset</label>
@@ -136,6 +141,7 @@ const EditCalibration = () => {
             </div>
           </div>
 
+          {/* Status & Vendor */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Status Kalibrasi</label>
@@ -161,6 +167,7 @@ const EditCalibration = () => {
             </div>
           </div>
 
+          {/* Tanggal & Jadwal Berikutnya */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Tanggal Pelaksanaan Kalibrasi</label>
@@ -172,6 +179,7 @@ const EditCalibration = () => {
             </div>
           </div>
 
+          {/* Nomor Sertifikat */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Nomor Sertifikat Kalibrasi</label>
@@ -179,6 +187,7 @@ const EditCalibration = () => {
             </div>
           </div>
 
+          {/* Upload Sertifikat */}
           <div className="flex flex-col gap-2 flex-1">
             <label className="text-sm font-semibold text-text-main">Upload Sertifikat (PDF) - Opsional</label>
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center bg-gray-50 dark:bg-gray-800/50 cursor-pointer relative">
@@ -197,11 +206,13 @@ const EditCalibration = () => {
             </div>
           </div>
 
+          {/* Catatan */}
           <div className="flex flex-col gap-2 flex-1 mb-6">
             <label className="text-sm font-semibold text-text-main">Catatan Hasil Kalibrasi</label>
             <textarea name="notes" value={calData.notes} onChange={handleChange} className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" placeholder="Tuliskan catatan atau rekomendasi dari teknisi"></textarea>
           </div>
 
+          {/* Form actions */}
           <div className="flex justify-end gap-4 mt-8 pt-6 border-t border-border">
             <Link to="/dashboard/calibration" className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all">Batal</Link>
             <button type="submit" className="bg-orange-500 text-white px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-orange-600 transition-colors disabled:opacity-70" disabled={isLoading}>

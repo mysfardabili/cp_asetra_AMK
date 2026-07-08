@@ -138,7 +138,9 @@ const AddRepair = () => {
 
   return (
     <div className="flex flex-col gap-6 h-full">
+      {/* Toast notification */}
       {showToast && <Toast message="Laporan kerusakan berhasil dikirim!" onClose={() => setShowToast(false)} />}
+      {/* Header with back button */}
       <div className="flex items-center gap-4">
         <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 p-2.5 rounded-custom-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-all flex items-center justify-center shrink-0" onClick={() => navigate(-1)}>
           <ArrowLeft size={20} />
@@ -146,7 +148,9 @@ const AddRepair = () => {
         <h1 className="text-2xl font-bold text-text-main m-0 leading-tight">Form Pelaporan Kerusakan</h1>
       </div>
 
+      {/* Form card */}
       <div className="bg-surface p-8 rounded-xl shadow-custom-sm border border-border max-w-[800px] border-t-4 border-t-red-500">
+        {/* Error message */}
         {errorMsg && (
           <div className="text-red-500 bg-red-100 dark:bg-red-900/30 p-3 rounded-[10px] mb-6 text-sm font-medium">
             {errorMsg}
@@ -154,6 +158,7 @@ const AddRepair = () => {
         )}
 
         <form onSubmit={handleSubmit}>
+          {/* ID Aset & Prioritas */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">ID Aset / Scan QR</label>
@@ -190,13 +195,13 @@ const AddRepair = () => {
           {/* Hidden field: reporterName auto-filled from logged in user */}
           <input type="hidden" name="reporterName" value={reporterName} />
 
+          {/* Deskripsi Kerusakan */}
           <div className="flex flex-col gap-2 flex-1 mb-6">
-            <label className="text-sm font-semibold text-text-main">Deskripsi Kerusakan</label>
             <textarea name="description" className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)]" placeholder="Jelaskan secara rinci kerusakan yang terjadi..." required></textarea>
           </div>
 
+          {/* Upload Foto Bukti */}
           <div className="flex flex-col gap-2 flex-1 mb-6">
-            <label className="text-sm font-semibold text-text-main">Unggah Foto Bukti Kerusakan (Opsional)</label>
             <input
               type="file"
               name="image"
@@ -205,6 +210,7 @@ const AddRepair = () => {
             />
           </div>
 
+          {/* Form actions */}
           <div className="flex justify-end gap-4 mt-8 pt-6 border-t border-border">
             <Link to="/dashboard/repairs" className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all">Batal</Link>
             <button type="submit" className="bg-red-500 text-white px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-red-600 transition-colors disabled:opacity-70" disabled={isLoading} style={{ opacity: isLoading ? 0.7 : 1 }}>
@@ -223,6 +229,7 @@ const AddRepair = () => {
         @keyframes spin { 100% { transform: rotate(360deg); } }
       `}</style>
 
+      {/* QR Scanner modal */}
       {isScanning && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}>
           <div className="bg-surface rounded-[20px] p-6 max-w-[400px] w-[90%] shadow-custom-lg border border-border">

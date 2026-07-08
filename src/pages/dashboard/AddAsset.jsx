@@ -60,7 +60,9 @@ const AddAsset = () => {
 
   return (
     <div className="flex flex-col gap-6 h-full">
+      {/* Toast notification */}
       {showToast && <Toast message="Aset berhasil ditambahkan!" onClose={() => setShowToast(false)} />}
+      {/* Header with back button */}
       <div className="flex items-center gap-4">
         <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 p-2.5 rounded-custom-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-all flex items-center justify-center shrink-0" onClick={() => navigate(-1)}>
           <ArrowLeft size={20} />
@@ -68,7 +70,9 @@ const AddAsset = () => {
         <h1 className="text-2xl font-bold text-text-main m-0 leading-tight">{isLama ? 'Tambah Aset Lama' : 'Tambah Aset Baru'}</h1>
       </div>
 
+      {/* Form card */}
       <div className="bg-surface p-8 rounded-xl shadow-custom-sm border border-border max-w-[800px]">
+        {/* Error message */}
         {errorMsg && (
           <div className="text-red-500 bg-red-100 dark:bg-red-900/30 p-3 rounded-[10px] mb-6 text-sm font-medium">
             {errorMsg}
@@ -76,6 +80,7 @@ const AddAsset = () => {
         )}
 
         <form onSubmit={handleSubmit}>
+          {/* Nama Aset & Serial Number */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Nama Aset</label>
@@ -87,6 +92,7 @@ const AddAsset = () => {
             </div>
           </div>
 
+          {/* Kondisi & Kategori */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Kondisi Fisik</label>
@@ -109,6 +115,7 @@ const AddAsset = () => {
             </div>
           </div>
 
+          {/* Ruangan & Harga */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Ruangan / Lokasi Awal</label>
@@ -124,6 +131,7 @@ const AddAsset = () => {
             </div>
           </div>
 
+          {/* Status & Vendor */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Status Ketersediaan</label>
@@ -138,6 +146,7 @@ const AddAsset = () => {
             </div>
           </div>
 
+          {/* Purchase Date & Warranty */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Tanggal Pembelian</label>
@@ -149,6 +158,7 @@ const AddAsset = () => {
             </div>
           </div>
 
+          {/* Foto & Manual Book */}
           <div className="flex flex-col md:flex-row gap-6 mb-6">
             <div className="flex flex-col gap-2 flex-1">
               <label className="text-sm font-semibold text-text-main">Foto Aset</label>
@@ -160,16 +170,19 @@ const AddAsset = () => {
             </div>
           </div>
 
+          {/* Upload Invoice */}
           <div className="flex flex-col gap-2 flex-1 mb-6">
             <label className="text-sm font-semibold text-text-main">Upload Invoice (Opsional)</label>
             <input type="file" name="invoice" accept=".pdf,image/*" className="file:mr-4 file:py-2 file:px-4 file:rounded-custom-md file:border-0 file:text-sm file:font-semibold file:bg-orange-50 dark:file:bg-orange-900/30 file:text-orange-700 dark:file:text-orange-400 hover:file:bg-orange-100 dark:hover:file:bg-orange-900/50 w-full px-4 py-[0.6rem] border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)] file:cursor-pointer cursor-pointer" />
           </div>
 
+          {/* Deskripsi Tambahan */}
           <div className="flex flex-col gap-2 flex-1 mb-6">
             <label className="text-sm font-semibold text-text-main">Deskripsi Tambahan</label>
             <textarea name="description" className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-custom-md text-sm outline-none bg-surface text-text-main transition-all focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(249,115,22,0.2)] resize-y min-h-[100px]" placeholder="Tuliskan spesifikasi atau catatan tambahan"></textarea>
           </div>
 
+          {/* Form actions */}
           <div className="flex justify-end gap-4 mt-8 pt-6 border-t border-border">
             <Link to="/dashboard/assets" className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all">Batal</Link>
             <button type="submit" className="bg-orange-500 text-white px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-orange-600 transition-colors disabled:opacity-70" disabled={isLoading} style={{ opacity: isLoading ? 0.7 : 1 }}>

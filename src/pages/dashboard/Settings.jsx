@@ -169,6 +169,7 @@ const Settings = () => {
 
   return (
     <div className="flex flex-col gap-6 h-full">
+      {/* Toast notification */}
       {showToast && <Toast message={toastMsg} onClose={() => setShowToast(false)} />}
 
       <div className="flex justify-between items-center mb-6">
@@ -177,7 +178,8 @@ const Settings = () => {
 
       <div className="flex flex-col gap-6">
 
-        <div className="w-full">
+        {/* Tab navigation */}
+      <div className="w-full">
           <div className="bg-surface rounded-xl shadow-custom-sm border border-border overflow-hidden p-2">
             <ul className="list-none p-0 m-0 flex flex-col md:flex-row gap-2">
               <li className="flex-1">
@@ -208,10 +210,12 @@ const Settings = () => {
           </div>
         </div>
 
-        {activeTab && (
+        {/* Tab content */}
+      {activeTab && (
           <div className="w-full">
           <div className="bg-surface p-8 rounded-xl shadow-custom-sm border border-border">
 
+            {/* Tab: Profile */}
             {activeTab === 'profile' && (
               <>
                 {!isEditing ? (
@@ -356,6 +360,7 @@ const Settings = () => {
               </>
             )}
 
+            {/* Tab: Security */}
             {activeTab === 'security' && (
               <form onSubmit={handlePasswordSubmit}>
                 <h3 className="mb-6 text-text-main">Ubah Password</h3>
@@ -404,6 +409,7 @@ const Settings = () => {
               </form>
             )}
 
+            {/* Tab: Preferences */}
             {activeTab === 'preferences' && (
               <form onSubmit={handlePreferencesSubmit}>
                 <h3 className="mb-6 text-text-main">Preferensi Notifikasi</h3>

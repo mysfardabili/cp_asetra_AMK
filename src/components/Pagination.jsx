@@ -10,10 +10,12 @@ const Pagination = ({ totalItems, itemsPerPage, currentPage, onPageChange }) => 
 
   return (
     <div className="flex items-center justify-between p-4 border-t border-border">
+      {/* Info teks pagination */}
       <div className="text-text-muted text-sm">
         Menampilkan {((currentPage - 1) * itemsPerPage) + 1} - {Math.min(currentPage * itemsPerPage, totalItems)} dari {totalItems} data
       </div>
       <div className="flex gap-1">
+        {/* Tombol Previous */}
         <button 
           onClick={() => onPageChange(currentPage - 1)} 
           disabled={currentPage === 1}
@@ -22,6 +24,7 @@ const Pagination = ({ totalItems, itemsPerPage, currentPage, onPageChange }) => 
           <ChevronLeft size={16} />
         </button>
         
+        {/* Tombol nomor halaman */}
         {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
           <button 
             key={page}
@@ -36,6 +39,7 @@ const Pagination = ({ totalItems, itemsPerPage, currentPage, onPageChange }) => 
           </button>
         ))}
 
+        {/* Tombol Next */}
         <button 
           onClick={() => onPageChange(currentPage + 1)} 
           disabled={currentPage === totalPages}

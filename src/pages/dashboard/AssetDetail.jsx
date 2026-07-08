@@ -143,6 +143,7 @@ const AssetDetail = () => {
 
   return (
     <div className="flex flex-col gap-6" style={{ paddingBottom: '3rem', minHeight: '100%' }}>
+      {/* Toast notification */}
       {showToast && <Toast message={toastMsg} onClose={() => setShowToast(false)} />}
       <style>{`
         .detail-header-card { display: flex; gap: 2.5rem; margin-bottom: 2rem; align-items: center; }
@@ -268,6 +269,7 @@ const AssetDetail = () => {
 
       {/* Tab Content */}
       <div className="bg-surface rounded-xl shadow-custom-sm border border-border overflow-hidden flex flex-col" style={{ padding: '2rem', overflow: 'visible' }}>
+        {/* Tab: Info */}
         {activeTab === 'info' && (
           <div className="detail-info-grid">
             <div>
@@ -302,6 +304,7 @@ const AssetDetail = () => {
           </div>
         )}
 
+        {/* Tab: Mutasi */}
         {activeTab === 'mutasi' && (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
@@ -329,6 +332,7 @@ const AssetDetail = () => {
           </div>
         )}
 
+        {/* Tab: Perbaikan */}
         {activeTab === 'perbaikan' && (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
@@ -362,6 +366,7 @@ const AssetDetail = () => {
           </div>
         )}
 
+        {/* Tab: Kalibrasi */}
         {activeTab === 'kalibrasi' && (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
@@ -397,6 +402,7 @@ const AssetDetail = () => {
 
       </div>
 
+      {/* QR Code modal */}
       {showQrModal && (
         <div className="fixed inset-0 bg-black/40 z-[1000] flex items-center justify-center backdrop-blur-sm">
           <div className="bg-surface rounded-[24px] p-6 max-w-[360px] w-[90%] shadow-[0_25px_50px_rgba(0,0,0,0.15)] text-center border border-gray-100 dark:border-gray-700 flex flex-col items-center">

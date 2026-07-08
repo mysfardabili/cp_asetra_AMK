@@ -64,6 +64,7 @@ const TechnicianDashboard = () => {
 
   if (isLoading) {
     return (
+      {/* Loading */}
       <div className="flex flex-col items-center justify-center h-[60vh] gap-4 text-slate-400 dark:text-slate-500">
         <Loader2 size={40} className="spin text-orange-500" />
         <span>Memuat dashboard teknisi...</span>
@@ -81,6 +82,7 @@ const TechnicianDashboard = () => {
   return (
     <div style={{ animation: 'fadeIn 0.3s ease-in-out' }}>
       
+      {/* Urgent banner */}
       {stats.urgentItem && !isUrgentBannerDismissed && (
         <div className="bg-gradient-to-br from-red-500 to-red-600 text-white px-6 py-4 flex items-center justify-between gap-3 -mx-6 -mt-6 mb-6 shadow-[0_4px_15px_rgba(239,68,68,0.3)] animate-pulse-red">
           <div className="flex items-center gap-3">
@@ -100,6 +102,7 @@ const TechnicianDashboard = () => {
         </div>
       )}
 
+      {/* Greeting */}
       <div className="mb-6">
         <p className="text-orange-500 font-extrabold text-xs mb-1 tracking-[0.5px]">
           STATUS SHIFT: AKTIF
@@ -109,6 +112,7 @@ const TechnicianDashboard = () => {
         </h1>
       </div>
 
+      {/* Performance bar */}
       <div className="mb-8">
         <div className="flex justify-between items-end mb-1">
           <span className="text-sm font-bold text-slate-600 dark:text-slate-400">Performa Harian</span>
@@ -119,6 +123,7 @@ const TechnicianDashboard = () => {
         </div>
       </div>
 
+      {/* Stat cards grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         
         <div className="bg-white dark:bg-slate-800 rounded-[20px] p-6 shadow-card mb-[1.2rem] relative overflow-hidden border border-white/80 dark:border-slate-700 transition-all duration-300 active:scale-[0.98] bg-[linear-gradient(145deg,#ffffff_0%,#f0f7ff_100%)] dark:bg-[linear-gradient(145deg,#1e293b_0%,#0f172a_100%)] border-l-[6px] border-l-blue-600 sm:col-span-2">
@@ -162,6 +167,7 @@ const TechnicianDashboard = () => {
 
       </div>
 
+      {/* Calibration modal */}
       {showCalibrationModal && (
         <div className="fixed inset-0 bg-black/50 z-[1000] flex items-center justify-center backdrop-blur-sm"
           onClick={() => setShowCalibrationModal(false)}

@@ -105,8 +105,10 @@ const Rooms = () => {
 
   return (
     <div className="flex flex-col gap-6 h-full">
+      {/* Toast notification */}
       {showToast && <Toast message={toastMsg} onClose={() => setShowToast(false)} />}
 
+      {/* Header & add button */}
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-text-main m-0">Master Data Ruangan</h1>
         <button onClick={() => handleOpenModal()} className="bg-orange-500 text-white px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 hover:bg-orange-600 transition-colors">
@@ -114,7 +116,9 @@ const Rooms = () => {
         </button>
       </div>
 
+      {/* Card table */}
       <div className="bg-surface rounded-xl shadow-custom-sm border border-border overflow-hidden flex flex-col">
+        {/* Search bar */}
         <div className="px-6 py-4 border-b border-border bg-gray-50 dark:bg-gray-800/50">
           <div className="relative w-full max-w-md">
             <Search size={16} className="absolute left-[10px] top-[10px] text-text-muted" />
@@ -128,6 +132,7 @@ const Rooms = () => {
           </div>
         </div>
 
+        {/* Loading / table / empty state */}
         <div className="overflow-x-auto">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-12 gap-4 text-text-muted">
@@ -184,8 +189,8 @@ const Rooms = () => {
         </div>
       </div>
 
+      {/* Modal tambah/edit ruangan */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/50 z-[1000] flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-surface rounded-custom-lg p-6 w-full max-w-md shadow-2xl border border-border">
             <h2 className="text-xl font-bold mb-5 text-text-main">{editMode ? 'Edit Ruangan' : 'Tambah Ruangan Baru'}</h2>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">

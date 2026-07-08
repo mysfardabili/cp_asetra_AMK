@@ -94,6 +94,7 @@ const DashboardHome = () => {
 
   return (
     <div className="flex flex-col gap-8">
+      {/* Toast notification */}
       {showToast && <Toast message={toastMsg} onClose={() => setShowToast(false)} />}
       
       {/* Hero selamat datang */}

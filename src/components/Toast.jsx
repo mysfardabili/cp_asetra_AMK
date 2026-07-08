@@ -16,12 +16,16 @@ const Toast = ({ message, type = 'success', onClose }) => {
 
   return (
     <div className={`fixed bottom-5 right-5 bg-surface border-l-4 ${borderClass} shadow-custom-md p-[15px_20px] rounded-lg flex items-center gap-3 z-[9999] animate-[slideIn_0.3s_ease-out_forwards]`}>
+      {/* Ikon notifikasi */}
       <Icon size={24} className={iconColor} />
+      {/* Teks pesan */}
       <span className="font-medium text-slate-800 dark:text-slate-200">{message}</span>
+      {/* Tombol tutup */}
       <button onClick={onClose} className="bg-transparent border-none cursor-pointer ml-2.5 flex items-center justify-center">
         <X size={16} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300" />
       </button>
       
+      {/* Animasi slideIn */}
       <style>{`
         @keyframes slideIn {
           from { transform: translateX(100%); opacity: 0; }

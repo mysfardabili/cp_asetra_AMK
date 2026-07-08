@@ -116,6 +116,7 @@ const TechnicianRepairs = () => {
   const renderList = () => (
     <div className="animate-[fadeIn_0.3s_ease-in-out]">
       <h2 className="m-0 mb-1 text-[1.5rem] font-extrabold text-slate-900 dark:text-white tracking-tight">Daftar Tugas</h2>
+      {/* Filter tabs */}
       <p className="m-0 mb-6 text-slate-500 dark:text-slate-400 text-sm">{filteredTasks.length} perbaikan membutuhkan atensi.</p>
 
       <div className="flex gap-[10px] overflow-x-auto pb-2 mb-4 scrollbar-hide md:flex-wrap md:overflow-visible">
@@ -143,13 +144,16 @@ const TechnicianRepairs = () => {
         </div>
       </div>
 
+      {/* Loading */}
       <div>
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12 gap-4 text-slate-400 dark:text-slate-500">
             <Loader2 size={32} className="animate-spin text-orange-500" />
             <span>Memuat tugas...</span>
           </div>
-        ) : filteredTasks.length > 0 ? filteredTasks.map((item, idx) => (
+        ) : filteredTasks.length > 0 ? (
+          /* List / cards */
+          filteredTasks.map((item, idx) => (
           <div key={idx} className={`bg-white dark:bg-slate-800 rounded-[20px] p-6 mb-[1.2rem] shadow-[0_10px_30px_-5px_rgba(0,0,0,0.04)] dark:shadow-[0_10px_30px_-5px_rgba(0,0,0,0.2)] relative overflow-hidden transition-transform duration-200 before:content-[''] before:absolute before:top-0 before:left-0 before:bottom-0 before:w-[6px] before:bg-orange-500 ${item.status === 'In Progress' ? 'before:bg-slate-400 dark:before:bg-slate-500' : ''}`}>
 
             <div className="flex gap-3 mb-3">
@@ -186,6 +190,7 @@ const TechnicianRepairs = () => {
             )}
           </div>
         )) : (
+          /* Empty state */
           <div className="text-center py-12 px-4 text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-600">
             <Search size={32} className="mb-2 opacity-50 mx-auto" />
             <p className="m-0 font-semibold">Tidak ada tugas ditemukan</p>
@@ -196,6 +201,7 @@ const TechnicianRepairs = () => {
   );
 
   const renderDetail = () => (
+    /* Detail modal */
     <div className="animate-[slideInRight_0.3s_ease-in-out]">
       <button
         onClick={() => setView('list')}
@@ -253,6 +259,7 @@ const TechnicianRepairs = () => {
   );
 
   const renderNote = () => (
+    /* Notes form */
     <div className="animate-[slideInRight_0.3s_ease-in-out] pb-20">
       <button
         onClick={() => setView('detail')}

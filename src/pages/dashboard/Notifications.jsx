@@ -105,8 +105,10 @@ const Notifications = () => {
 
   return (
     <div className="flex flex-col gap-6 h-full">
+      {/* Toast notification */}
       {showToast && <Toast message={toastMsg} onClose={() => setShowToast(false)} />}
       
+      {/* Header & mark all button */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-0">
         <h2 className="text-xl md:text-2xl font-bold text-text-main">Notifikasi {unreadCount > 0 && <span className="bg-red-500 text-white text-sm px-2 py-0.5 rounded-full ml-2">{unreadCount} Baru</span>}</h2>
         <button className="bg-transparent text-text-main border border-gray-200 dark:border-gray-600 px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-gray-100 dark:hover:bg-gray-700 transition-all justify-center w-full md:w-auto" onClick={markAllAsRead} disabled={unreadCount === 0}>
@@ -114,6 +116,7 @@ const Notifications = () => {
         </button>
       </div>
 
+      {/* Loading / empty / list */}
       <div className="bg-surface rounded-xl shadow-custom-sm border border-border overflow-hidden flex flex-col p-6">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-16 gap-4 text-text-muted">

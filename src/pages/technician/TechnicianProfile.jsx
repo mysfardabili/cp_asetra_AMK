@@ -101,6 +101,7 @@ const TechnicianProfile = () => {
 
   if (isFetching) {
     return (
+      {/* Loading */}
       <div className="flex flex-col items-center justify-center h-[60vh] gap-4 text-slate-400 dark:text-slate-500">
         <Loader2 size={40} className="animate-spin text-orange-500" />
         <span>Memuat profil teknisi...</span>
@@ -131,7 +132,7 @@ const TechnicianProfile = () => {
       </div>
 
       {!isEditing ? (
-        /* READ ONLY PROFILE VIEW */
+        /* User info card */
         <div className="flex flex-col items-center">
           {/* Avatar Container */}
           <div className="relative mb-6">
@@ -204,7 +205,7 @@ const TechnicianProfile = () => {
           </div>
         </div>
       ) : (
-        /* INTERACTIVE PROFILE EDIT FORM */
+        /* Edit form */
         <form onSubmit={handleProfileSubmit} className="flex flex-col gap-6 max-w-lg mx-auto">
           
           {/* Avatar Upload Container */}

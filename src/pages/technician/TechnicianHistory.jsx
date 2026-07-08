@@ -81,6 +81,7 @@ const TechnicianHistory = () => {
       <h2 className="m-0 mb-1 text-2xl font-extrabold text-slate-900 dark:text-white tracking-[-0.5px]">Riwayat Pekerjaan</h2>
       <p className="m-0 mb-6 text-slate-500 dark:text-slate-400 text-sm">Rekam jejak tugas yang telah Anda selesaikan.</p>
 
+      {/* Filter buttons */}
       <div className="flex gap-[10px] overflow-x-auto pb-2 mb-4 scrollbar-hide md:flex-wrap md:overflow-visible">
         {['Hari Ini', 'Minggu Ini', 'Bulan Ini'].map(filter => (
           <button 
@@ -93,6 +94,7 @@ const TechnicianHistory = () => {
         ))}
       </div>
 
+      {/* Search bar */}
       <div className="flex gap-3 mb-6">
         <div className="flex-1 flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 shadow-[0_4px_15px_rgba(0,0,0,0.02)] transition-colors duration-300 focus-within:border-orange-500 focus-within:shadow-[0_4px_15px_rgba(249,115,22,0.1)]">
           <Search size={18} className="text-slate-400 shrink-0" />
@@ -106,6 +108,7 @@ const TechnicianHistory = () => {
         </div>
       </div>
 
+      {/* Loading */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-16 gap-4 text-slate-400">
           <Loader2 size={32} className="spin text-orange-500" />
@@ -116,6 +119,7 @@ const TechnicianHistory = () => {
           `}</style>
         </div>
       ) : (
+        /* List */
         <div className="mt-8">
           {['MINGGU INI', 'MINGGU LALU', 'BULAN INI', 'SEBELUMNYA'].map(groupName => {
             const tasks = groupedTasks[groupName] || [];
@@ -149,6 +153,7 @@ const TechnicianHistory = () => {
             );
           })}
 
+          {/* Empty state */}
           {filteredHistory.length === 0 && (
             <div className="text-center p-12 text-slate-400 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
               <Search size={32} className="mb-[10px] opacity-50 mx-auto" />

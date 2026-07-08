@@ -110,6 +110,7 @@ const Assets = () => {
 
   return (
     <div className="flex flex-col gap-6 h-full">
+      {/* Toast notification */}
       {showToast && <Toast message={toastMsg} onClose={() => setShowToast(false)} />}
 
       {/* Modal konfirmasi hapus */}
@@ -246,6 +247,7 @@ const Assets = () => {
           )}
         </div>
 
+        {/* Pagination */}
         {!isLoading && assets.length > 0 && (
           <Pagination
             totalItems={totalItems}

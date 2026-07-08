@@ -130,7 +130,9 @@ const Calibration = () => {
 
   return (
     <div className="flex flex-col gap-6 h-full">
+      {/* Toast notification */}
       {showToast && <Toast message={toastMsg} onClose={() => setShowToast(false)} />}
+      {/* Header & add button */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-0">
         <h1 className="text-xl md:text-2xl font-bold text-text-main">Kalibrasi & Maintenance Rutin</h1>
         <Link to="/dashboard/calibration/add" className="bg-orange-500 text-white px-5 py-[0.6rem] rounded-custom-md font-semibold text-sm inline-flex items-center gap-2 no-underline hover:bg-orange-600 transition-colors disabled:opacity-70 justify-center w-full md:w-auto">
@@ -138,7 +140,9 @@ const Calibration = () => {
         </Link>
       </div>
 
+      {/* Card table */}
       <div className="bg-surface rounded-xl shadow-custom-sm border border-border overflow-hidden flex flex-col">
+        {/* Search & filter bar */}
         <div className="px-4 md:px-6 py-4 flex flex-col md:flex-row justify-between gap-3 border-b border-border bg-gray-50 dark:bg-gray-800/50">
           <div className="relative w-full md:w-1/2">
             <Search size={16} className="text-text-muted absolute left-[10px] top-[10px]" />
@@ -167,6 +171,7 @@ const Calibration = () => {
           </div>
         </div>
 
+        {/* Loading / table / empty state */}
         <div className="overflow-x-auto">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-4 text-text-muted">

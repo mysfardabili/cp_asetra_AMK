@@ -19,7 +19,7 @@ const ProtectedRoute = ({ allowedRoles, children }) => {
     return <Navigate to="/login" replace />;
   }
 
-  // Jika ada pembatasan role, periksa apakah role user sesuai
+  {/* Jika ada pembatasan role, periksa apakah role user sesuai */}
   if (allowedRoles && allowedRoles.length > 0) {
     try {
       const user = JSON.parse(userRaw || '{}');

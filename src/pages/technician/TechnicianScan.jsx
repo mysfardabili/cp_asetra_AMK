@@ -240,6 +240,7 @@ const TechnicianScan = () => {
   // ═══════════════════════════════════════════════
   if (scanState === 'camera') {
     return (
+      /* Camera feed */
       <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#000', display: 'flex', flexDirection: 'column' }}>
         <style>{`
           #qr-reader {
@@ -315,7 +316,7 @@ const TechnicianScan = () => {
 
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 1.5rem', gap: '1.5rem', maxWidth: '600px', margin: '0 auto', width: '100%' }}>
 
-          {/* LOADING */}
+          {/* Loading */}
           {scanState === 'loading' && (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
               <Loader2 size={48} color="#f97316" style={{ animation: 'spin 1s linear infinite' }} />
@@ -376,7 +377,7 @@ const TechnicianScan = () => {
             </>
           )}
 
-          {/* RESULT */}
+          {/* Scanned result */}
           {scanState === 'result' && scannedAsset && (() => {
             const asset = scannedAsset;
             const imgSrc = asset.img ? getImageUrl(asset.img) : null;
@@ -553,7 +554,7 @@ const TechnicianScan = () => {
         </div>
       </div>
 
-      {/* Repair Modal */}
+      {/* Repair modal */}
       {showRepairModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)' }} onClick={() => { if (!isSubmittingRepair) setShowRepairModal(false); }}>
           <div style={{ background: 'white', borderRadius: '24px', padding: '1.5rem', maxWidth: '400px', width: '90%', boxShadow: '0 20px 60px rgba(0,0,0,0.15)' }} onClick={e => e.stopPropagation()}>

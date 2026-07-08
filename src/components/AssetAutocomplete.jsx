@@ -53,6 +53,7 @@ const AssetAutocomplete = ({ value, onChange, placeholder, className, required, 
 
   return (
     <div className="relative w-full" ref={wrapperRef}>
+      {/* Input pencarian aset */}
       <input
         type="text"
         name={name}
@@ -68,6 +69,7 @@ const AssetAutocomplete = ({ value, onChange, placeholder, className, required, 
         autoComplete="off"
       />
       
+      {/* Dropdown hasil autocomplete */}
       {isOpen && filteredAssets.length > 0 && (
         <ul className="absolute z-[100] w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg max-h-60 overflow-y-auto">
           {filteredAssets.map((asset) => (

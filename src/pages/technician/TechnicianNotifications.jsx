@@ -134,6 +134,7 @@ const TechnicianNotifications = () => {
       </div>
 
       <div className="flex flex-col gap-3">
+        {/* Loading */}
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-16 gap-4 text-slate-500">
             <Loader2 size={36} className="spin text-orange-500" />
@@ -144,12 +145,14 @@ const TechnicianNotifications = () => {
             `}</style>
           </div>
         ) : notifications.length === 0 ? (
+          /* Empty state */
           <div className="text-center p-16 bg-white dark:bg-slate-800 rounded-[20px] border border-slate-200 dark:border-slate-700 text-slate-500">
             <Bell size={48} className="opacity-30 mb-4 text-orange-500 mx-auto" />
             <h3 className="text-lg font-extrabold m-0 mb-1 text-slate-900 dark:text-white">Belum Ada Notifikasi</h3>
             <p className="text-sm m-0 text-slate-500 dark:text-slate-400">Anda belum memiliki notifikasi baru saat ini.</p>
           </div>
         ) : (
+          /* List items */
           notifications.map(notif => (
             <div 
               key={notif.id}
