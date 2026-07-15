@@ -96,7 +96,7 @@ const DashboardLayout = () => {
   const navItems = [
     { path: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
     { path: '/dashboard/assets', label: 'Assets', icon: <Package size={20} /> },
-    { path: '/dashboard/rooms', label: 'Ruangan', icon: <DoorOpen size={20} /> },
+    { path: '/dashboard/rooms', label: 'Room', icon: <DoorOpen size={20} /> },
     { path: '/dashboard/requests', label: 'Requests', icon: <Inbox size={20} /> },
     { path: '/dashboard/repairs', label: 'Repairs', icon: <Wrench size={20} /> },
     { path: '/dashboard/calibration', label: 'Kalibrasi', icon: <Activity size={20} /> },
