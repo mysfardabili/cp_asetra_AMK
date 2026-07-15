@@ -1,7 +1,7 @@
 // Dashboard utama admin (statistik & grafik)
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, AlertTriangle, ClipboardList, RefreshCw, Clock, Loader2 } from 'lucide-react';
+import { Package, AlertTriangle, ClipboardList, RefreshCw, Clock, Loader2, FileText } from 'lucide-react';
 import { api } from '../services/api';
 import Toast from '../components/Toast';
 
@@ -29,12 +29,6 @@ const DashboardHome = () => {
     };
     fetchStats();
   }, []);
-
-  // Tampilkan toast notifikasi
-  const handleActionClick = (msg) => {
-    setToastMsg(msg);
-    setShowToast(true);
-  };
 
   // Setujui request/mutasi
   const handleApprove = async (item) => {
@@ -102,7 +96,7 @@ const DashboardHome = () => {
         <div className="max-w-[60%] z-10 max-md:max-w-full">
           <h2 className="text-4xl font-bold mb-2 max-md:text-2xl">Selamat Datang, Admin</h2>
           <p className="text-base text-slate-100 mb-6">Kelola dan pantau seluruh aset rumah sakit secara efektif, cepat, dan terintegrasi.</p>
-          <button className="bg-white text-orange-600 px-6 py-[0.6rem] rounded-[2rem] font-semibold text-sm hover:bg-orange-50 hover:-translate-y-[2px] transition-all duration-200 inline-block" onClick={() => handleActionClick("Menyiapkan unduhan Laporan Bulanan...")}>Lihat Laporan Bulanan</button>
+          <Link to="/dashboard/reports/monthly" className="bg-white text-orange-600 px-6 py-[0.6rem] rounded-[2rem] font-semibold text-sm hover:bg-orange-50 hover:-translate-y-[2px] transition-all duration-200 inline-flex items-center gap-2 no-underline"><FileText size={16} /> Lihat Laporan Bulanan</Link>
         </div>
         <img src="/doctor-hero.png" alt="Doctor" className="absolute right-8 bottom-0 h-full object-contain z-0 pointer-events-none max-md:opacity-15 max-md:-right-8" />
       </section>

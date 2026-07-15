@@ -24,6 +24,7 @@ import AddMutation from './pages/dashboard/AddMutation';
 import Notifications from './pages/dashboard/Notifications';
 import Settings from './pages/dashboard/Settings';
 import Rooms from './pages/dashboard/Rooms';
+import ReportMonthly from './pages/dashboard/ReportMonthly';
 
 // Fitur Teknisi
 import TechnicianLayout from './components/TechnicianLayout';
@@ -74,6 +75,7 @@ function App() {
           <Route path="notifications" element={<Notifications />} />
           <Route path="settings" element={<Settings />} />
           <Route path="rooms" element={<Rooms />} />
+          <Route path="reports/monthly" element={<ReportMonthly />} />
         </Route>
 
         {/* 🔒 Technician-only routes */}

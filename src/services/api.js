@@ -85,4 +85,17 @@ export const api = {
     });
     return handleResponse(response);
   },
+
+  getBlob: async (endpoint) => {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'GET',
+      headers: getHeaders(),
+    });
+    if (response.status === 401) {
+      handleUnauthorized();
+      throw new Error('Sesi Anda telah habis. Silakan login kembali.');
+    }
+    if (!response.ok) throw new Error('Gagal mengunduh file');
+    return response.blob();
+  },
 };
